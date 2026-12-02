@@ -1,0 +1,45 @@
+MIT License
+
+Copyright (c) 2026 Neel Sirivara
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Scope of this license
+
+The MIT license above covers the code, scripts, result records and report source
+written for this project. It does not cover third-party material, which keeps its
+own terms:
+
+- The AIMO Interpretability Challenge datasets (train-main-v2, val-sample,
+  aimo-interp-challenge-sample-full, augmented-sample-math-agg-filtered), the
+  organisers' baselines repository (Apache-2.0) and getting-started repository,
+  and the MATH problems belong to their respective authors and are governed by
+  their own terms and the challenge rules (https://aimo-interp.github.io). None of
+  their files is included here; README.md explains how to download them. Some
+  result records contain per-row label values (robust / not robust and accuracy
+  drops) taken from those public datasets, keyed by our own problem hashes; those
+  values remain subject to the datasets' terms.
+- paper/neurips_2026.sty is the NeurIPS 2026 LaTeX style file, distributed by the
+  conference under its own terms.
+- experiments/src/local_eval.py re-implements, without copying, the ingestion and
+  scoring contract of the organisers' getting-started kit.
+- experiments/mac_features/hidden/*/layers.json records the system prompt of the
+  organisers' baselines repository (prompts/solve.txt, Apache-2.0) used for one
+  prompt variant.

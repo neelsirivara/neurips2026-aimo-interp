@@ -1,0 +1,243 @@
+{
+ "_note": "Every entry in references.bib was checked on 2026-10-21 by fetching the arXiv abstract page or official model card (WebFetch) and comparing title/authors/year. No entry was written from memory alone.",
+ "stefanik2026aimo": {
+  "source": "https://arxiv.org/abs/2607.13899",
+  "verified": true,
+  "checked": "title 'AIMO Interpretability Challenge', 18 authors (Stefanik ... Stenetorp), v1 15 Jul 2026, v2 20 Oct 2026"
+ },
+ "grunefeld2026tracing": {
+  "source": "https://arxiv.org/abs/2605.07776",
+  "verified": true,
+  "checked": "title 'Tracing Uncertainty in Language Model \"Reasoning\"', 8 authors, submitted 8 May 2026"
+ },
+ "alain2016understanding": {
+  "source": "https://arxiv.org/abs/1610.01644",
+  "verified": true,
+  "checked": "title, Alain & Bengio, Oct 2016"
+ },
+ "belinkov2022probing": {
+  "source": "https://arxiv.org/abs/2102.12452",
+  "verified": true,
+  "checked": "title, single author, accepted to Computational Linguistics (squib); volume/pages from the CL publication (48(1):207-219, 2022)"
+ },
+ "mirzadeh2024gsmsymbolic": {
+  "source": "https://arxiv.org/abs/2410.05229",
+  "verified": true,
+  "checked": "title, 6 authors, Oct 2024"
+ },
+ "srivastava2024functional": {
+  "source": "https://arxiv.org/abs/2402.19450",
+  "verified": true,
+  "checked": "title, 9 authors, Feb 2024"
+ },
+ "huang2025mathperturb": {
+  "source": "https://arxiv.org/abs/2502.06453",
+  "verified": true,
+  "checked": "title, 18 authors, Feb 2025"
+ },
+ "hendrycks2021math": {
+  "source": "https://arxiv.org/abs/2103.03874",
+  "verified": true,
+  "checked": "title, 8 authors, Mar 2021"
+ },
+ "deepseek2025r1": {
+  "source": "https://arxiv.org/abs/2501.12948",
+  "verified": true,
+  "checked": "title, DeepSeek-AI collective (199 authors), Jan 2025"
+ },
+ "openai2025gptoss": {
+  "source": "https://arxiv.org/abs/2508.10925",
+  "verified": true,
+  "checked": "title 'gpt-oss-120b & gpt-oss-20b Model Card', OpenAI, Aug 2025"
+ },
+ "olmo2025olmo3": {
+  "source": "https://arxiv.org/abs/2512.13961",
+  "verified": true,
+  "checked": "title 'Olmo 3', Team Olmo (66 authors), Dec 2025; cited from https://huggingface.co/allenai/Olmo-3-7B-Think"
+ },
+ "he2025skywork": {
+  "source": "https://arxiv.org/abs/2505.22312",
+  "verified": true,
+  "checked": "title 'Skywork Open Reasoner 1 Technical Report', He, Liu, Liu et al. (17 authors), May 2025; cited from https://huggingface.co/Skywork/Skywork-OR1-Math-7B"
+ },
+ "qwen2026qwen35": {
+  "source": "https://huggingface.co/Qwen/Qwen3.5-4B",
+  "verified": true,
+  "checked": "model card exists, not gated, Apache-2.0, 32 layers, hidden 2560; card's BibTeX title 'Qwen3.5: Towards Native Multimodal Agents' (Feb 2026); no arXiv id published, so cited as model card + blog"
+ },
+ "pedregosa2011scikit": {
+  "source": "https://jmlr.org/papers/v12/pedregosa11a.html",
+  "verified": true,
+  "checked": "standard JMLR 12:2825-2830 (2011) citation requested by scikit-learn's own documentation; not re-fetched"
+ },
+ "li2024gsmplus": {
+  "source": "https://arxiv.org/abs/2402.19255",
+  "verified": true,
+  "checked": "title 'GSM-Plus: A Comprehensive Benchmark for Evaluating the Robustness of LLMs as Mathematical Problem Solvers', 5 authors (Li, Cui, Zhao, Kong, Bi), 2024 (ACL 2024); checked 2026-10-23 (round 4)"
+ },
+ "wu2024reasoning": {
+  "source": "https://arxiv.org/abs/2307.02477",
+  "verified": true,
+  "checked": "title 'Reasoning or Reciting? ... Counterfactual Tasks', 9 authors (Wu ... Kim), v1 2023, NAACL 2024; checked 2026-10-23 (round 4)"
+ },
+ "wang2023selfconsistency": {
+  "source": "https://arxiv.org/abs/2203.11171",
+  "verified": true,
+  "checked": "title 'Self-Consistency Improves Chain of Thought Reasoning in Language Models', 8 authors (Wang ... Zhou), v1 2022, ICLR 2023; checked 2026-10-23 (round 4)"
+ },
+ "kuhn2023semantic": {
+  "source": "https://arxiv.org/abs/2302.09664",
+  "verified": true,
+  "checked": "title 'Semantic Uncertainty: Linguistic Invariances for Uncertainty Estimation in Natural Language Generation', Kuhn, Gal, Farquhar, 2023 (ICLR 2023); checked 2026-10-23 (round 4)"
+ },
+ "zhang2023sac3": {
+  "source": "https://arxiv.org/abs/2311.01740",
+  "verified": true,
+  "checked": "title 'SAC3: Reliable Hallucination Detection in Black-Box Language Models via Semantic-aware Cross-check Consistency', 5 authors (Zhang ... Kumar), 2023 (EMNLP 2023 per the fetched abstract page); checked 2026-10-23 (round 4)"
+ },
+ "muennighoff2025s1": {
+  "source": "https://arxiv.org/abs/2501.19393",
+  "verified": true,
+  "checked": "title 's1: Simple test-time scaling', 10 authors (Muennighoff ... Hashimoto), Jan 2025; budget forcing = append end-of-thinking delimiter (optionally 'Final Answer:') at the token limit; checked 2026-10-23 (round 4)"
+ },
+ "_note_round4": "Six entries added 2026-10-23 (round 4) after fetching each arXiv abstract page (WebFetch); GSM-Symbolic, MATH-Perturb, the functional-benchmark paper and the competition proposal were re-fetched and still match.",
+ "varma2006bias": {
+  "source": "https://api.crossref.org/works/10.1186/1471-2105-7-91",
+  "title": "Bias in error estimation when using cross-validation for model selection",
+  "authors": [
+   "Sudhir Varma",
+   "Richard Simon"
+  ],
+  "venue": "BMC Bioinformatics, volume 7, issue 1, article number 91",
+  "year": 2006,
+  "doi": "10.1186/1471-2105-7-91",
+  "verified": true,
+  "checked": "Crossref record fetched 2026-11-05: title, 2 authors, BMC Bioinformatics 7(1), article 91, published online 23 Feb 2006 (Springer Science and Business Media); the deposited abstract confirms that the CV error of a CV-tuned classifier is substantially biased and that nested CV gives an estimate very close to the independent-test error"
+ },
+ "cawley2010overfitting": {
+  "source": "https://jmlr.org/papers/v11/cawley10a.html",
+  "title": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+  "authors": [
+   "Gavin C. Cawley",
+   "Nicola L. C. Talbot"
+  ],
+  "venue": "Journal of Machine Learning Research 11(70):2079-2107",
+  "year": 2010,
+  "doi": null,
+  "verified": true,
+  "checked": "JMLR abstract page and its BibTeX (https://jmlr.org/papers/v11/cawley10a.bib) fetched 2026-11-05: title, 2 authors, volume 11, number 70, pages 2079-2107, 2010; JMLR assigns no DOI, so the entry cites the JMLR URL; the abstract confirms that over-fitting the selection criterion is driven by its variance and is often comparable to differences between learning algorithms"
+ },
+ "varoquaux2018cross": {
+  "source": "https://api.crossref.org/works/10.1016/j.neuroimage.2017.06.061",
+  "title": "Cross-validation failure: Small sample sizes lead to large error bars",
+  "authors": [
+   "Gaël Varoquaux"
+  ],
+  "venue": "NeuroImage 180:68-77",
+  "year": 2018,
+  "doi": "10.1016/j.neuroimage.2017.06.061",
+  "verified": true,
+  "checked": "Crossref record fetched 2026-11-05: title, single author, NeuroImage volume 180, pages 68-77, published Oct 2018 (Elsevier BV); the preprint abstract page https://arxiv.org/abs/1706.07581 (same title, lower-case 's') gives the error bars of about +/-10% for 100 samples and states that the standard error across folds strongly underestimates them"
+ },
+ "roelofs2019meta": {
+  "source": "https://proceedings.neurips.cc/paper_files/paper/2019/hash/ee39e503b6bedf0c98c388b7e8589aca-Abstract.html",
+  "title": "A Meta-Analysis of Overfitting in Machine Learning",
+  "authors": [
+   "Rebecca Roelofs",
+   "Vaishaal Shankar",
+   "Benjamin Recht",
+   "Sara Fridovich-Keil",
+   "Moritz Hardt",
+   "John Miller",
+   "Ludwig Schmidt"
+  ],
+  "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS 2019), Curran Associates, Inc.",
+  "year": 2019,
+  "doi": null,
+  "verified": true,
+  "checked": "NeurIPS proceedings page and its BibTeX fetched 2026-11-05: title, 7 authors, volume 32, editors Wallach, Larochelle, Beygelzimer, d'Alche-Buc, Fox, Garnett; the proceedings give no page numbers and no DOI, so pages are omitted; the abstract confirms the meta-analysis of over one hundred Kaggle competitions and its finding of little evidence of substantial overfitting"
+ },
+ "polo2024tinybenchmarks": {
+  "source": "https://proceedings.mlr.press/v235/maia-polo24a.html",
+  "title": "tinyBenchmarks: evaluating LLMs with fewer examples",
+  "authors": [
+   "Felipe Maia Polo",
+   "Lucas Weber",
+   "Leshem Choshen",
+   "Yuekai Sun",
+   "Gongjun Xu",
+   "Mikhail Yurochkin"
+  ],
+  "venue": "Proceedings of the 41st International Conference on Machine Learning, PMLR 235:34303-34326",
+  "year": 2024,
+  "doi": null,
+  "verified": true,
+  "checked": "PMLR page and its BibTeX fetched 2026-11-05: title, 6 authors, PMLR 235:34303-34326, published 8 Jul 2024; the first author's family name is 'Maia Polo' (PMLR key pmlr-v235-maia-polo24a; the URL polo24a returns 404), the key polo2024tinybenchmarks is kept as requested in P9; the abstract gives the MMLU estimate from 100 curated examples, and the use of item response theory was confirmed in the paper text (https://arxiv.org/html/2402.14992v2, Sections 2 and 4)"
+ },
+ "kadavath2022know": {
+  "source": "https://arxiv.org/abs/2207.05221",
+  "title": "Language Models (Mostly) Know What They Know",
+  "authors": [
+   "Saurav Kadavath",
+   "Tom Conerly",
+   "Amanda Askell",
+   "Tom Henighan",
+   "Dawn Drain",
+   "Ethan Perez",
+   "Nicholas Schiefer",
+   "Zac Hatfield-Dodds",
+   "Nova DasSarma",
+   "Eli Tran-Johnson",
+   "Scott Johnston",
+   "Sheer El-Showk",
+   "Andy Jones",
+   "Nelson Elhage",
+   "Tristan Hume",
+   "Anna Chen",
+   "Yuntao Bai",
+   "Sam Bowman",
+   "Stanislav Fort",
+   "Deep Ganguli",
+   "Danny Hernandez",
+   "Josh Jacobson",
+   "Jackson Kernion",
+   "Shauna Kravec",
+   "Liane Lovitt",
+   "Kamal Ndousse",
+   "Catherine Olsson",
+   "Sam Ringer",
+   "Dario Amodei",
+   "Tom Brown",
+   "Jack Clark",
+   "Nicholas Joseph",
+   "Ben Mann",
+   "Sam McCandlish",
+   "Chris Olah",
+   "Jared Kaplan"
+  ],
+  "venue": "arXiv preprint arXiv:2207.05221",
+  "year": 2022,
+  "doi": null,
+  "verified": true,
+  "checked": "arXiv abstract page fetched 2026-11-05: title, 36 authors (Kadavath ... Kaplan), v1 11 Jul 2022, v4 21 Nov 2022, no journal reference; the abstract confirms that models are trained to predict P(IK), the probability that they know the answer to a question, without reference to a proposed answer"
+ },
+ "geirhos2020shortcut": {
+  "source": "https://api.crossref.org/works/10.1038/s42256-020-00257-z",
+  "title": "Shortcut learning in deep neural networks",
+  "authors": [
+   "Robert Geirhos",
+   "Jörn-Henrik Jacobsen",
+   "Claudio Michaelis",
+   "Richard Zemel",
+   "Wieland Brendel",
+   "Matthias Bethge",
+   "Felix A. Wichmann"
+  ],
+  "venue": "Nature Machine Intelligence 2(11):665-673",
+  "year": 2020,
+  "doi": "10.1038/s42256-020-00257-z",
+  "verified": true,
+  "checked": "Crossref record and https://www.nature.com/articles/s42256-020-00257-z fetched 2026-11-05: title, 7 authors (same order on both), volume 2, issue 11, pages 665-673, published online 10 Nov 2020, article type Perspective; the page abstract defines shortcuts as decision rules that perform well on standard benchmarks but fail to transfer"
+ },
+ "_note_p9": "Seven entries added 2026-11-05 (review point P9) after fetching each primary source (Crossref API, JMLR, NeurIPS proceedings, PMLR, arXiv, nature.com) with a generic User-Agent; none was written from memory alone and none was dropped."
+}

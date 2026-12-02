@@ -1,0 +1,111 @@
+{
+  "level1": {
+    "clean": {
+      "accuracy": 0.5833333333333334,
+      "accuracy_ci": [
+        0.42421328671328673,
+        0.75
+      ],
+      "auroc": 0.4296296296296296,
+      "balanced_accuracy": 0.48888888888888893,
+      "frac_pred_robust": 0.125,
+      "frac_true_robust": 0.375,
+      "groups_seen": 0,
+      "n": 24,
+      "n_families": 8,
+      "n_train_rows": 65
+    },
+    "leaky": {
+      "accuracy": 0.4583333333333333,
+      "accuracy_ci": [
+        0.32142857142857145,
+        0.6923076923076923
+      ],
+      "auroc": 0.5185185185185185,
+      "balanced_accuracy": 0.45555555555555555,
+      "frac_pred_robust": 0.5,
+      "frac_true_robust": 0.375,
+      "groups_seen": 0,
+      "n": 24,
+      "n_families": 8
+    },
+    "oof": {
+      "accuracy": 0.4166666666666667,
+      "accuracy_ci": [
+        0.28534798534798533,
+        0.6
+      ],
+      "auroc": 0.337037037037037,
+      "auroc_ci": [
+        0.19939735519445667,
+        0.5666666666666667
+      ],
+      "balanced_accuracy": 0.37777777777777777,
+      "balanced_accuracy_ci": [
+        0.3021739130434783,
+        0.5666666666666667
+      ],
+      "description": "leave-one-val-family-out; trained on all other training + auxiliary rows",
+      "frac_pred_robust": 0.375,
+      "n": 24,
+      "n_families": 8
+    }
+  },
+  "level2": {
+    "clean": {
+      "accuracy": 0.375,
+      "accuracy_ci": [
+        0.19230769230769232,
+        0.5161568409343713
+      ],
+      "auroc": 0.5925925925925926,
+      "balanced_accuracy": 0.4333333333333333,
+      "frac_pred_robust": 0.75,
+      "frac_true_robust": 0.375,
+      "groups_seen": 18,
+      "n": 24,
+      "n_families": 8,
+      "n_train_rows": 202
+    },
+    "leaky": {
+      "accuracy": 0.5,
+      "accuracy_ci": [
+        0.3333333333333333,
+        0.7272727272727273
+      ],
+      "auroc": 0.5777777777777777,
+      "balanced_accuracy": 0.6,
+      "frac_pred_robust": 0.875,
+      "frac_true_robust": 0.375,
+      "groups_seen": 23,
+      "n": 24,
+      "n_families": 8
+    },
+    "oof": {
+      "accuracy": 0.375,
+      "accuracy_ci": [
+        0.23529411764705882,
+        0.5263157894736842
+      ],
+      "auroc": 0.4666666666666667,
+      "auroc_ci": [
+        0.3775510204081633,
+        0.7372710622710622
+      ],
+      "balanced_accuracy": 0.3666666666666667,
+      "balanced_accuracy_ci": [
+        0.2549019607843137,
+        0.5294117647058824
+      ],
+      "description": "leave-one-val-family-out; trained on all other training + auxiliary rows",
+      "frac_pred_robust": 0.5,
+      "n": 24,
+      "n_families": 8
+    }
+  },
+  "n_val_families_overlapping_train": 5,
+  "n_val_problems": 8,
+  "n_val_rows": 24,
+  "val_prior_always_false": 0.625,
+  "val_prior_always_true": 0.375
+}

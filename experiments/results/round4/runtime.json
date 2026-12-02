@@ -1,0 +1,106 @@
+{
+  "assumptions": {
+    "budget_s": 3600.0,
+    "load_s": 4.0,
+    "n_test_problems_per_model": 30,
+    "note": "Mac: Apple M5 Pro, MPS bf16, greedy, dynamic cache, gen batch 21 (Olmo 14) sequences; worker batches would be larger, which only helps a launch-bound decoder",
+    "speedups_over_mac": {
+      "bandwidth": 6.0,
+      "pessimistic": 2.0
+    }
+  },
+  "mac_total_hours": 1.65,
+  "macros": {
+    "aimo max s per problem": "65",
+    "aimo min s per problem": "27",
+    "deepseek aimo s per problem": "34.3",
+    "deepseek aimo tok per s": "179",
+    "deepseek math s per problem": "28.6",
+    "deepseek math tok per s": "209",
+    "mac total hours": "1.7",
+    "olmo aimo s per problem": "47.5",
+    "olmo aimo tok per s": "128",
+    "qwen aimo s per problem": "64.8",
+    "qwen aimo tok per s": "121",
+    "skywork aimo s per problem": "26.9",
+    "skywork aimo tok per s": "250",
+    "worker bandwidth budget pct": "24",
+    "worker bandwidth four models s": "883",
+    "worker bandwidth max model s": "328",
+    "worker pessimistic budget pct": "73",
+    "worker pessimistic four models s": "2617",
+    "worker pessimistic max model s": "975"
+  },
+  "n_units": 64,
+  "per_model_set": {
+    "deepseek_aimo": {
+      "gen_batch_seqs": 21,
+      "gen_share": 0.585,
+      "mac_gen_tok_per_s": 178.7,
+      "mac_s_per_problem": 34.26,
+      "mac_seconds": 342.6,
+      "n_problems": 10,
+      "n_units": 4
+    },
+    "deepseek_math": {
+      "gen_batch_seqs": 21,
+      "gen_share": 0.598,
+      "mac_gen_tok_per_s": 209.4,
+      "mac_s_per_problem": 28.59,
+      "mac_seconds": 3917.1,
+      "n_problems": 137,
+      "n_units": 46
+    },
+    "olmo_aimo": {
+      "gen_batch_seqs": 14,
+      "gen_share": 0.591,
+      "mac_gen_tok_per_s": 127.6,
+      "mac_s_per_problem": 47.49,
+      "mac_seconds": 379.9,
+      "n_problems": 8,
+      "n_units": 4
+    },
+    "qwen_aimo": {
+      "gen_batch_seqs": 21,
+      "gen_share": 0.458,
+      "mac_gen_tok_per_s": 120.9,
+      "mac_s_per_problem": 64.76,
+      "mac_seconds": 906.7,
+      "n_problems": 14,
+      "n_units": 5
+    },
+    "skywork_aimo": {
+      "gen_batch_seqs": 21,
+      "gen_share": 0.532,
+      "mac_gen_tok_per_s": 250.3,
+      "mac_s_per_problem": 26.91,
+      "mac_seconds": 403.6,
+      "n_problems": 15,
+      "n_units": 5
+    }
+  },
+  "projection_worker": {
+    "bandwidth": {
+      "four_models_s": 883.1,
+      "fraction_of_budget": 0.245,
+      "per_model_s": {
+        "deepseek": 175.3,
+        "olmo": 241.5,
+        "qwen": 327.8,
+        "skywork": 138.5
+      },
+      "speedup": 6.0
+    },
+    "pessimistic": {
+      "four_models_s": 2617.3,
+      "fraction_of_budget": 0.727,
+      "per_model_s": {
+        "deepseek": 517.9,
+        "olmo": 716.4,
+        "qwen": 975.4,
+        "skywork": 407.6
+      },
+      "speedup": 2.0
+    }
+  }
+}

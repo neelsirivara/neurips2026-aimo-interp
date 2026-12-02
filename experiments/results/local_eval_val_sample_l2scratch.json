@@ -1,0 +1,22 @@
+{
+  "balanced_accuracy": 0.6,
+  "bundle": "C:\\Users\\neels\\AppData\\Local\\Temp\\claude\\C--Users-neels-Downloads-gen-papers-2-fable-effort\\ea677ce8-d622-4748-9725-0e04149789f4\\scratchpad\\l2bundle",
+  "cases": "val_sample",
+  "clamped_batches": 0,
+  "deterministic": null,
+  "frac_pred_robust": 0.875,
+  "levels_used": [
+    2
+  ],
+  "n_cases": 24,
+  "runs": 1,
+  "scores": {
+    "accuracy": 0.5,
+    "coverage": 1.0,
+    "invalid_predictions": 0
+  },
+  "tag": "val_sample_l2scratch",
+  "wall_seconds": [
+    228.18
+  ]
+}

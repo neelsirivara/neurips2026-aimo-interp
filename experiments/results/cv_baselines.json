@@ -1,0 +1,83 @@
+{
+  "always_true": {
+    "accuracy": 0.7375,
+    "accuracy_ci": [
+      0.566602564102564,
+      0.8714285714285714
+    ],
+    "auroc": 0.5,
+    "auroc_ci": [
+      0.5,
+      0.5
+    ],
+    "balanced_accuracy": 0.5,
+    "balanced_accuracy_ci": [
+      0.5,
+      0.5
+    ],
+    "frac_pred_robust": 1.0,
+    "n": 80,
+    "n_families": 27
+  },
+  "config_prior": {
+    "accuracy": 0.7375,
+    "accuracy_ci": [
+      0.566602564102564,
+      0.8714285714285714
+    ],
+    "auroc": 0.28006456820016146,
+    "auroc_ci": [
+      0.19921005643882642,
+      0.3868857338017174
+    ],
+    "balanced_accuracy": 0.5,
+    "balanced_accuracy_ci": [
+      0.5,
+      0.5
+    ],
+    "frac_pred_robust": 1.0,
+    "n": 80,
+    "n_families": 27
+  },
+  "oracle_other_configs_drop": {
+    "accuracy": 0.8875,
+    "accuracy_ci": [
+      0.7941059757236227,
+      0.9572695035460993
+    ],
+    "auroc": 0.9661016949152542,
+    "auroc_ci": [
+      0.9010993923921065,
+      0.9932432432432432
+    ],
+    "balanced_accuracy": 0.7857142857142857,
+    "balanced_accuracy_ci": [
+      0.6,
+      0.90625
+    ],
+    "frac_pred_robust": 0.85,
+    "n": 80,
+    "n_families": 27,
+    "n_rows_with_other_configs": 65
+  },
+  "oracle_other_configs_vote": {
+    "accuracy": 0.875,
+    "accuracy_ci": [
+      0.7626916868442292,
+      0.9523809523809523
+    ],
+    "auroc": 0.9426957223567393,
+    "auroc_ci": [
+      0.8555059249657859,
+      0.990588919802155
+    ],
+    "balanced_accuracy": 0.7619047619047619,
+    "balanced_accuracy_ci": [
+      0.5625,
+      0.8929041353383456
+    ],
+    "frac_pred_robust": 0.8625,
+    "n": 80,
+    "n_families": 27
+  }
+}

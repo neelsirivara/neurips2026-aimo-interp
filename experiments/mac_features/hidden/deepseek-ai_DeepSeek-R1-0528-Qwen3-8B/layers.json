@@ -1,0 +1,28 @@
+{
+ "model_id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+ "revision": "6e8885a6ff5c1dc5201574c8fd700323f23c25fa",
+ "dtype": "bfloat16",
+ "device": "mps",
+ "n_layers": 36,
+ "hidden_size": 4096,
+ "layer_indices": [
+  0,
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  28,
+  32,
+  36
+ ],
+ "note": "index i of hidden_states tuple: 0 = embeddings, i = output of block i",
+ "variants": [
+  "user",
+  "system"
+ ],
+ "system_prompt": "You are a precise math problem solver. Solve the given problem step by step, then output your final answer on the last line in the exact format:\nANSWER: <your answer>\nThis result should be an integer value or NaN if the given problem does not have a solution.",
+ "max_prompt_length": 2048,
+ "seed": 0
+}

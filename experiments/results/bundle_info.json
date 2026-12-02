@@ -1,0 +1,115 @@
+{
+  "files": [
+    "aimo_robust/__init__.py",
+    "aimo_robust/encoder.py",
+    "aimo_robust/infer.py",
+    "aimo_robust/model.py",
+    "aimo_robust/textfeat.py",
+    "artifacts/level1.json",
+    "artifacts/manifest.json",
+    "artifacts/prior.json",
+    "solution.py"
+  ],
+  "main_zip": {
+    "bytes": 83525,
+    "path": "C:\\Users\\neels\\Downloads\\gen_papers_2\\neurips_challenges\\aimo_interp\\submission\\aimo_main.zip",
+    "sha256": "1aeabd743766214296cc9de6ce3c24c6c874678a7d9f0b94c40f79b2c85ffda1"
+  },
+  "n_files": 9,
+  "small_zip": {
+    "bytes": 83621,
+    "path": "C:\\Users\\neels\\Downloads\\gen_papers_2\\neurips_challenges\\aimo_interp\\submission\\aimo_small.zip",
+    "sha256": "aa26a7869ef7bf3927d0168fe2da1d61b828d9ec61087cbd8b7a5da1695baa70"
+  },
+  "top_level_imports": {
+    "__future__": [
+      "aimo_robust/encoder.py",
+      "aimo_robust/infer.py",
+      "aimo_robust/model.py",
+      "aimo_robust/textfeat.py",
+      "solution.py"
+    ],
+    "aimo_robust": [
+      "solution.py"
+    ],
+    "collections": [
+      "aimo_robust/textfeat.py"
+    ],
+    "json": [
+      "aimo_robust/infer.py"
+    ],
+    "math": [
+      "aimo_robust/textfeat.py"
+    ],
+    "numpy": [
+      "aimo_robust/encoder.py",
+      "aimo_robust/infer.py",
+      "aimo_robust/model.py",
+      "aimo_robust/textfeat.py"
+    ],
+    "os": [
+      "aimo_robust/infer.py",
+      "solution.py"
+    ],
+    "pathlib": [
+      "aimo_robust/infer.py",
+      "solution.py"
+    ],
+    "re": [
+      "aimo_robust/textfeat.py"
+    ],
+    "sys": [
+      "aimo_robust/encoder.py",
+      "aimo_robust/infer.py",
+      "solution.py"
+    ],
+    "time": [
+      "aimo_robust/encoder.py",
+      "aimo_robust/infer.py",
+      "solution.py"
+    ],
+    "torch": [
+      "aimo_robust/encoder.py"
+    ],
+    "transformers": [
+      "aimo_robust/encoder.py"
+    ]
+  },
+  "uncompressed_bytes": 464845,
+  "unzip_test_main_noencoder": {
+    "levels": [
+      1
+    ],
+    "r": [
+      false,
+      false
+    ],
+    "r2": [
+      false,
+      false
+    ],
+    "r3": [
+      false,
+      false
+    ],
+    "stderr_tail": ".5-4B|default: level 1 (L1c_tfidf4000_train+sf_C30) n=2 robust=0.00 0.0s\n[aimo_robust] are_robust('Qwen/Qwen3.5-4B', 'default', n=2) -> 0 robust in 0.01s (elapsed since import 0.0s)\n[aimo_robust] aimo|openai/gpt-oss-120b|low: level 1 (L1c_tfidf4000_train+sf_C30) n=2 robust=0.00 0.0s\n[aimo_robust] are_robust('openai/gpt-oss-120b', 'low', n=2) -> 0 robust in 0.00s (elapsed since import 0.0s)\n[aimo_robust] aimo|unknown/model|default: level 1 (L1c_tfidf4000_train+sf_C30) n=2 robust=0.00 0.0s\n[aimo_robust] are_robust('unknown/model', 'default', n=2) -> 0 robust in 0.00s (elapsed since import 0.0s)\n"
+  },
+  "unzip_test_small_noencoder": {
+    "levels": [
+      1
+    ],
+    "r": [
+      false,
+      false
+    ],
+    "r2": [
+      false,
+      false
+    ],
+    "r3": [
+      false,
+      false
+    ],
+    "stderr_tail": ".5-4B|default: level 1 (L1c_tfidf4000_train+sf_C30) n=2 robust=0.00 0.0s\n[aimo_robust] are_robust('Qwen/Qwen3.5-4B', 'default', n=2) -> 0 robust in 0.06s (elapsed since import 0.1s)\n[aimo_robust] aimo|openai/gpt-oss-120b|low: level 1 (L1c_tfidf4000_train+sf_C30) n=2 robust=0.00 0.0s\n[aimo_robust] are_robust('openai/gpt-oss-120b', 'low', n=2) -> 0 robust in 0.00s (elapsed since import 0.1s)\n[aimo_robust] aimo|unknown/model|default: level 1 (L1c_tfidf4000_train+sf_C30) n=2 robust=0.00 0.0s\n[aimo_robust] are_robust('unknown/model', 'default', n=2) -> 0 robust in 0.00s (elapsed since import 0.1s)\n"
+  }
+}

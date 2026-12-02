@@ -1,0 +1,26 @@
+{
+ "model_id": "Skywork/Skywork-OR1-Math-7B",
+ "revision": "fcef970f1d10682f13c182b280146a194ed57d1e",
+ "dtype": "bfloat16",
+ "device": "mps",
+ "n_layers": 28,
+ "hidden_size": 3584,
+ "layer_indices": [
+  0,
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  28
+ ],
+ "note": "index i of hidden_states tuple: 0 = embeddings, i = output of block i",
+ "variants": [
+  "user",
+  "system"
+ ],
+ "system_prompt": "You are a precise math problem solver. Solve the given problem step by step, then output your final answer on the last line in the exact format:\nANSWER: <your answer>\nThis result should be an integer value or NaN if the given problem does not have a solution.",
+ "max_prompt_length": 2048,
+ "seed": 0
+}

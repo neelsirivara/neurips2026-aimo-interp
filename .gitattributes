@@ -1,0 +1,10 @@
+# Files whose exact bytes matter: no end-of-line conversion on checkout or commit, on any OS
+# (see README.md, "Line endings").
+#
+# submission/bundle: the shipped archives were built from these exact bytes (five of the nine files
+# have CRLF line endings), so `build_bundle.py --verify` can rebuild them byte-for-byte from a clone.
+submission/bundle/** -text
+# unified.csv: nine problem statements contain CRLF inside quoted CSV fields; converting line endings
+# changes those strings and with them the hand-crafted text features (character counts).
+experiments/results/data/unified.csv -text
+*.zip binary

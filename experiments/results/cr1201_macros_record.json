@@ -1,0 +1,102 @@
+{
+  "two_way": {
+    "n": 94,
+    "n_problems": 36,
+    "n_configs": 7,
+    "r2_problem": 0.82959771788807,
+    "r2_config": 0.015845107311112328,
+    "r2_full": 0.8670679635718428,
+    "config_after_problem": 0.037470245683772836,
+    "problem_after_config": 0.8512228562607305,
+    "F": 2.4429184866574327,
+    "df_config": 6,
+    "df_resid": 52,
+    "df_problem": 35,
+    "p": 0.037201339862740705
+  },
+  "nested_paired": {
+    "r2": {
+      "delta_accuracy": -0.16249999999999998,
+      "delta_accuracy_ci": [
+        -0.4065934065934066,
+        0.08451301026497968
+      ],
+      "delta_balanced_accuracy": -0.2788539144471348,
+      "delta_balanced_accuracy_ci": [
+        -0.48419500762633827,
+        -0.04670401758626526
+      ],
+      "mcnemar_a_right_b_wrong": 12,
+      "mcnemar_a_wrong_b_right": 25,
+      "mcnemar_exact_p": 0.04703102743951604,
+      "n_rows": 80,
+      "n_families": 27
+    },
+    "r3": {
+      "delta_accuracy": -0.125,
+      "delta_accuracy_ci": [
+        -0.3595895755305868,
+        0.11703692115143921
+      ],
+      "delta_balanced_accuracy": -0.2074253430185634,
+      "delta_balanced_accuracy_ci": [
+        -0.42723718436746605,
+        0.014198125792036175
+      ],
+      "mcnemar_a_right_b_wrong": 12,
+      "mcnemar_a_wrong_b_right": 22,
+      "mcnemar_exact_p": 0.12144948495551944,
+      "n_rows": 80,
+      "n_families": 27
+    },
+    "check_balanced_accuracy": {
+      "hidden": 0.3902340597255851,
+      "text_r2": 0.6690879741727199,
+      "text_r3": 0.5976594027441485
+    }
+  },
+  "counts": {
+    "sf_problems": 10,
+    "sf_train_overlap": 5,
+    "sf_train_overlap_ds_labelled": 2,
+    "val_problems": 8,
+    "val_train_overlap": 5,
+    "val_train_all_robust": 4
+  },
+  "board": {
+    "main": {
+      "n": 63,
+      "min": 0.52,
+      "n_at_min": 4
+    },
+    "small": {
+      "n": 101,
+      "min": 0.57,
+      "n_at_min": 29
+    }
+  },
+  "macros": {
+    "CrTwoWayN": "94",
+    "CrTwoWayConfigPct": "3.7",
+    "CrTwoWayProblemPct": "85.1",
+    "CrTwoWayFullPct": "86.7",
+    "CrTwoWayF": "2.44",
+    "CrTwoWayDfConfig": "6",
+    "CrTwoWayDfResid": "52",
+    "CrTwoWayP": "0.04",
+    "CrNestHidMinusTextRTwoDBal": "-27.9",
+    "CrNestHidMinusTextRTwoDBalCI": "[-48.4, -4.7]",
+    "CrNestHidMinusTextRThreeDBal": "-20.7",
+    "CrNestHidMinusTextRThreeDBalCI": "[-42.7, +1.4]",
+    "CrSfTrainOverlap": "5",
+    "CrSfTrainOverlapDs": "2",
+    "CrValTrainOverlap": "5",
+    "CrValTrainAllRobust": "4",
+    "CrSmallNAtMin": "29",
+    "CrSmallBoardIsMin": "yes",
+    "CrNestHidBelowTextRTwo": "27.9",
+    "CrNestHidBelowTextRThree": "20.7",
+    "CrMainMedianPct": "67",
+    "CrSmallMedianPct": "64"
+  }
+}

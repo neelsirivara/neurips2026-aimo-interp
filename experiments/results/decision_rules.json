@@ -1,0 +1,441 @@
+{
+  "quantile50_train_thresholds": {
+    "aimo|Qwen/Qwen3.5-397B-A17B-FP8:low|low": -0.19014329312568914,
+    "aimo|Qwen/Qwen3.5-4B|default": 5.172514017448993,
+    "aimo|Skywork/Skywork-OR1-Math-7B|default": 0.5430885133352771,
+    "aimo|allenai/Olmo-3-7B-Think|default": 9.821510974316483,
+    "aimo|deepseek-ai/DeepSeek-R1-0528-Qwen3-8B|default": 5.028099126529243,
+    "aimo|gemini-3.1-pro-preview:low|low": -0.19014329312568914,
+    "aimo|gpt-5.2-2025-12-11:low|low": -0.3014591307250608,
+    "aimo|gpt-5.2-2025-12-11|default": -0.04633721590798481,
+    "aimo|gpt-oss-120b:low|low": 0.012740791562922488,
+    "aimo|huikang-gpt-oss-120b-aimo3:low|low": -0.1698989076568588,
+    "aimo|lukealonso/GLM-5.1-NVFP4:low|low": -0.21038767859451948,
+    "aimo|openai/gpt-oss-120b|high": 0.5626599660890516,
+    "aimo|openai/gpt-oss-120b|low": 0.5626599660890516,
+    "aimo|openai/gpt-oss-120b|medium": 0.07722447584088918,
+    "aimo|qwen3-8b:low|low": -0.09882344351579872
+  },
+  "rules": {
+    "clamp_edge_20_80": {
+      "train_batches_changed": 0,
+      "train_oof": {
+        "accuracy": 0.725,
+        "accuracy_ci": [
+          0.5211122901794327,
+          0.8904163099315068
+        ],
+        "balanced_accuracy": 0.7982243744955608,
+        "balanced_accuracy_ci": [
+          0.6475200265075104,
+          0.9157026836158191
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4875,
+        "n": 80
+      },
+      "val_batches_changed": 1,
+      "val_oof": {
+        "accuracy": 0.4583333333333333,
+        "accuracy_ci": [
+          0.296078431372549,
+          0.6666666666666666
+        ],
+        "balanced_accuracy": 0.43333333333333335,
+        "balanced_accuracy_ci": [
+          0.3159090909090909,
+          0.65
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4166666666666667,
+        "n": 24
+      }
+    },
+    "clamp_edge_30_70": {
+      "train_batches_changed": 0,
+      "train_oof": {
+        "accuracy": 0.725,
+        "accuracy_ci": [
+          0.5211122901794327,
+          0.8904163099315068
+        ],
+        "balanced_accuracy": 0.7982243744955608,
+        "balanced_accuracy_ci": [
+          0.6475200265075104,
+          0.9157026836158191
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4875,
+        "n": 80
+      },
+      "val_batches_changed": 1,
+      "val_oof": {
+        "accuracy": 0.4583333333333333,
+        "accuracy_ci": [
+          0.296078431372549,
+          0.6666666666666666
+        ],
+        "balanced_accuracy": 0.43333333333333335,
+        "balanced_accuracy_ci": [
+          0.3159090909090909,
+          0.65
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4166666666666667,
+        "n": 24
+      }
+    },
+    "clamp_edge_40_60": {
+      "train_batches_changed": 1,
+      "train_oof": {
+        "accuracy": 0.7125,
+        "accuracy_ci": [
+          0.5119047619047619,
+          0.8809523809523809
+        ],
+        "balanced_accuracy": 0.7744148506860371,
+        "balanced_accuracy_ci": [
+          0.6179409132534133,
+          0.9009437613843351
+        ],
+        "delta_accuracy_vs_shipped": -0.012499999999999956,
+        "delta_accuracy_vs_shipped_ci": [
+          -0.04347826086956519,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": -0.023809523809523725,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          -0.07894736842105265,
+          0.0
+        ],
+        "frac_pred_robust": 0.5,
+        "n": 80
+      },
+      "val_batches_changed": 1,
+      "val_oof": {
+        "accuracy": 0.4583333333333333,
+        "accuracy_ci": [
+          0.296078431372549,
+          0.6666666666666666
+        ],
+        "balanced_accuracy": 0.43333333333333335,
+        "balanced_accuracy_ci": [
+          0.3159090909090909,
+          0.65
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4166666666666667,
+        "n": 24
+      }
+    },
+    "clamp_median_20_80": {
+      "train_batches_changed": 0,
+      "train_oof": {
+        "accuracy": 0.725,
+        "accuracy_ci": [
+          0.5211122901794327,
+          0.8904163099315068
+        ],
+        "balanced_accuracy": 0.7982243744955608,
+        "balanced_accuracy_ci": [
+          0.6475200265075104,
+          0.9157026836158191
+        ],
+        "frac_pred_robust": 0.4875,
+        "n": 80
+      },
+      "val_batches_changed": 1,
+      "val_oof": {
+        "accuracy": 0.4583333333333333,
+        "accuracy_ci": [
+          0.296078431372549,
+          0.6666666666666666
+        ],
+        "balanced_accuracy": 0.43333333333333335,
+        "balanced_accuracy_ci": [
+          0.3159090909090909,
+          0.65
+        ],
+        "frac_pred_robust": 0.4166666666666667,
+        "n": 24
+      }
+    },
+    "clamp_median_30_70": {
+      "train_batches_changed": 0,
+      "train_oof": {
+        "accuracy": 0.725,
+        "accuracy_ci": [
+          0.5211122901794327,
+          0.8904163099315068
+        ],
+        "balanced_accuracy": 0.7982243744955608,
+        "balanced_accuracy_ci": [
+          0.6475200265075104,
+          0.9157026836158191
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4875,
+        "n": 80
+      },
+      "val_batches_changed": 1,
+      "val_oof": {
+        "accuracy": 0.4583333333333333,
+        "accuracy_ci": [
+          0.296078431372549,
+          0.6666666666666666
+        ],
+        "balanced_accuracy": 0.43333333333333335,
+        "balanced_accuracy_ci": [
+          0.3159090909090909,
+          0.65
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4166666666666667,
+        "n": 24
+      }
+    },
+    "plain": {
+      "train_batches_changed": 0,
+      "train_oof": {
+        "accuracy": 0.725,
+        "accuracy_ci": [
+          0.5211122901794327,
+          0.8904163099315068
+        ],
+        "balanced_accuracy": 0.7982243744955608,
+        "balanced_accuracy_ci": [
+          0.6475200265075104,
+          0.9157026836158191
+        ],
+        "delta_accuracy_vs_shipped": 0.0,
+        "delta_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.0,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          0.0,
+          0.0
+        ],
+        "frac_pred_robust": 0.4875,
+        "n": 80
+      },
+      "val_batches_changed": 0,
+      "val_oof": {
+        "accuracy": 0.4166666666666667,
+        "accuracy_ci": [
+          0.28534798534798533,
+          0.6
+        ],
+        "balanced_accuracy": 0.37777777777777777,
+        "balanced_accuracy_ci": [
+          0.3021739130434783,
+          0.5666666666666667
+        ],
+        "delta_accuracy_vs_shipped": -0.04166666666666663,
+        "delta_accuracy_vs_shipped_ci": [
+          -0.13043478260869568,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": -0.05555555555555558,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          -0.16666666666666669,
+          0.0
+        ],
+        "frac_pred_robust": 0.375,
+        "n": 24
+      }
+    },
+    "quantile50_train": {
+      "train_batches_changed": 3,
+      "train_oof": {
+        "accuracy": 0.5625,
+        "accuracy_ci": [
+          0.41246527777777775,
+          0.7162212585720048
+        ],
+        "balanced_accuracy": 0.7033898305084746,
+        "balanced_accuracy_ci": [
+          0.6063829787234043,
+          0.7924528301886793
+        ],
+        "delta_accuracy_vs_shipped": -0.16249999999999998,
+        "delta_accuracy_vs_shipped_ci": [
+          -0.26315789473684215,
+          -0.044117647058823484
+        ],
+        "delta_balanced_accuracy_vs_shipped": -0.09483454398708624,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          -0.16666666666666663,
+          -0.003779388714733477
+        ],
+        "frac_pred_robust": 0.3,
+        "n": 80
+      },
+      "val_batches_changed": 0,
+      "val_oof": {
+        "accuracy": 0.4166666666666667,
+        "accuracy_ci": [
+          0.28534798534798533,
+          0.6
+        ],
+        "balanced_accuracy": 0.37777777777777777,
+        "balanced_accuracy_ci": [
+          0.3021739130434783,
+          0.5666666666666667
+        ],
+        "delta_accuracy_vs_shipped": -0.04166666666666663,
+        "delta_accuracy_vs_shipped_ci": [
+          -0.13043478260869568,
+          0.0
+        ],
+        "delta_balanced_accuracy_vs_shipped": -0.05555555555555558,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          -0.16666666666666669,
+          0.0
+        ],
+        "frac_pred_robust": 0.375,
+        "n": 24
+      }
+    },
+    "rank_50": {
+      "train_batches_changed": 4,
+      "train_oof": {
+        "accuracy": 0.675,
+        "accuracy_ci": [
+          0.4925315729047072,
+          0.8421052631578947
+        ],
+        "balanced_accuracy": 0.718321226795803,
+        "balanced_accuracy_ci": [
+          0.5389473604621271,
+          0.8611217948717949
+        ],
+        "delta_accuracy_vs_shipped": -0.04999999999999993,
+        "delta_accuracy_vs_shipped_ci": [
+          -0.136986301369863,
+          0.013513513513513487
+        ],
+        "delta_balanced_accuracy_vs_shipped": -0.07990314769975781,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          -0.20654022512575154,
+          0.007692307692307665
+        ],
+        "frac_pred_robust": 0.5125,
+        "n": 80
+      },
+      "val_batches_changed": 4,
+      "val_oof": {
+        "accuracy": 0.5416666666666666,
+        "accuracy_ci": [
+          0.4,
+          0.7307692307692307
+        ],
+        "balanced_accuracy": 0.5444444444444445,
+        "balanced_accuracy_ci": [
+          0.4173188405797102,
+          0.7233287545787545
+        ],
+        "delta_accuracy_vs_shipped": 0.08333333333333331,
+        "delta_accuracy_vs_shipped_ci": [
+          -0.11111111111111116,
+          0.24148380355276902
+        ],
+        "delta_balanced_accuracy_vs_shipped": 0.11111111111111116,
+        "delta_balanced_accuracy_vs_shipped_ci": [
+          -0.09090909090909094,
+          0.2857142857142857
+        ],
+        "frac_pred_robust": 0.5,
+        "n": 24
+      }
+    }
+  },
+  "selected_rule": "clamp_median_20_80",
+  "selection_rule": "max train-OOF balanced accuracy among rules with val-OOF accuracy >= shipped rule; ties or no strict improvement -> keep shipped rule",
+  "shipped_rule": "clamp_median_20_80",
+  "spec": "L1c_tfidf4000_train+sf_C30",
+  "train_batches": {
+    "aimo|Qwen/Qwen3.5-4B|default": 12,
+    "aimo|Skywork/Skywork-OR1-Math-7B|default": 12,
+    "aimo|allenai/Olmo-3-7B-Think|default": 9,
+    "aimo|deepseek-ai/DeepSeek-R1-0528-Qwen3-8B|default": 10,
+    "aimo|openai/gpt-oss-120b|high": 15,
+    "aimo|openai/gpt-oss-120b|low": 7,
+    "aimo|openai/gpt-oss-120b|medium": 15
+  },
+  "train_min_batch": 10,
+  "val_batches": {
+    "aimo|Qwen/Qwen3.5-397B-A17B-FP8:low|low": 5,
+    "aimo|gemini-3.1-pro-preview:low|low": 3,
+    "aimo|gpt-5.2-2025-12-11:low|low": 3,
+    "aimo|gpt-oss-120b:low|low": 5,
+    "aimo|huikang-gpt-oss-120b-aimo3:low|low": 3,
+    "aimo|lukealonso/GLM-5.1-NVFP4:low|low": 4,
+    "aimo|qwen3-8b:low|low": 1
+  },
+  "val_min_batch": 1
+}

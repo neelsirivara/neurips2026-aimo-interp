@@ -1,0 +1,22 @@
+{
+  "balanced_accuracy": 0.45555555555555555,
+  "bundle": "C:\\Users\\neels\\AppData\\Local\\Temp\\r3_zipcheck_8959\\small",
+  "cases": "val_sample",
+  "clamped_batches": 0,
+  "deterministic": null,
+  "frac_pred_robust": 0.5,
+  "levels_used": [
+    1
+  ],
+  "n_cases": 24,
+  "runs": 1,
+  "scores": {
+    "accuracy": 0.4583333333333333,
+    "coverage": 1.0,
+    "invalid_predictions": 0
+  },
+  "tag": "r3_val_sample_small",
+  "wall_seconds": [
+    0.09
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "what": "OOF file names: ':' in a candidate name is now written as '@' (was '__' since 2026-10-23, ':' before, which made NTFS alternate data streams). Proof that no result value changed.",
+  "code_change": {
+    "cv.py": "oof_file(): ':' -> '@' (asserts '@' never occurs in a name); every writer goes through it",
+    "analysis.py": "oof() and the two existence checks now use cv.oof_file() (before: raw '<name>.csv', so on a re-run the three paired tests involving ':' candidates were silently dropped)",
+    "assess_uncertainty_baseline.py": "uses cv.oof_file() instead of its own ':' -> '__' mapping",
+    "decision_rules.py, round3_decision.py, transfer_probe.py, round4/r4_eval.py, round4/r4_train_artifact.py": "unchanged (already call cv.oof_file())"
+  },
+  "commands": {
+    "suites (experiments/src, OMP_NUM_THREADS=1)": [
+      "python -I cv.py --suite level1d --out regen_level1d",
+      "python -I cv.py --suite level1c --out regen_level1c",
+      "python -I cv.py --suite level1e --out regen_level1e",
+      "python -I cv.py --suite level1f --out regen_level1f"
+    ],
+    "readers re-run in place": [
+      "python -I analysis.py",
+      "python -I decision_rules.py --spec L1c_tfidf4000_train+sf_C30",
+      "python -I decision_rules.py --spec L1c_tfidf4000_train+sf_C30 --out round3/decision_rules_r3.json",
+      "python -I round3_decision.py",
+      "python -I assess_uncertainty_baseline.py"
+    ],
+    "comparison": "python -I compare_colon_fix.py <before copy> experiments/results experiments/results/colon_fix_2026-10-30 <out>"
+  },
+  "timing_seconds": {
+    "suites": [
+      "level1d rc=0 seconds=246",
+      "level1c rc=0 seconds=1037",
+      "level1e rc=0 seconds=484",
+      "level1f rc=1 seconds=236",
+      "DONE",
+      "level1f(retry) rc=0 seconds=327",
+      ""
+    ],
+    "readers": [
+      "\ufeffanalysis rc=0 seconds=25.7",
+      "decision_rules rc=0 seconds=61.5",
+      "decision_rules_r3 rc=0 seconds=62.6",
+      "round3_decision rc=0 seconds=12.3",
+      "assess_uncertainty_baseline rc=0 seconds=2.9",
+      ""
+    ]
+  },
+  "notes": [
+    "The first level1f attempt exited with status 1 after 22 of 30 candidates without a Python traceback (external termination; the laptop guard log shows no kill); the retry completed and is the one compared here.",
+    "level1d and level1c ran before two import-only edits (unused 'WB_FEATURE_NAMES' import removed from cv.py; common.py gained AIMO_DOWNLOADS and repo_rel); level1e/f and all readers ran with the final code.",
+    "assess_uncertainty_baseline.py re-run: the committed uncertainty_baseline_assessment.json was written on 2026-10-22 when analysis.json's best Level-1 model was still the round-1 incumbent, so it holds one entry under ours_on_deepseek_rows; a re-run today adds a second entry for the shipped L1c_tfidf4000_train+sf_C30 with the same values (n 10, acc 0.700, bal 0.690, AUROC 0.762). Unrelated to the file names; make_macros.py reads the first entry in sorted order, which is unchanged. The committed file was restored byte for byte.",
+    "No 0-byte stream-holder file exists at HEAD or on disk (the 12 committed stubs were removed on 2026-10-23 and remain only in git history); no alternate data stream exists anywhere in the repository after the re-run."
+  ],
+  "comparison": {
+    "A_suite_regeneration": {
+      "level1c": {
+        "n_candidates_before": 75,
+        "n_candidates_regen": 75,
+        "n_value_differences": 0,
+        "n_with_colon": 45,
+        "seconds_before_total": 1198.3,
+        "seconds_regen_total": 605.1,
+        "value_differences": []
+      },
+      "level1d": {
+        "n_candidates_before": 3,
+        "n_candidates_regen": 3,
+        "n_value_differences": 0,
+        "n_with_colon": 3,
+        "seconds_before_total": 223.0,
+        "seconds_regen_total": 179.5,
+        "value_differences": []
+      },
+      "level1e": {
+        "n_candidates_before": 45,
+        "n_candidates_regen": 45,
+        "n_value_differences": 0,
+        "n_with_colon": 27,
+        "seconds_before_total": 394.2,
+        "seconds_regen_total": 279.7,
+        "value_differences": []
+      },
+      "level1f": {
+        "n_candidates_before": 30,
+        "n_candidates_regen": 30,
+        "n_value_differences": 0,
+        "n_with_colon": 18,
+        "seconds_before_total": 322.7,
+        "seconds_regen_total": 185.1,
+        "value_differences": []
+      }
+    },
+    "B_oof_csvs": {
+      "oof": {
+        "after_names_with_at": 93,
+        "after_names_with_double_underscore_from_colon": [],
+        "byte_identical": 252,
+        "different": [],
+        "missing_after": [],
+        "n_after": 252,
+        "n_before": 252,
+        "only_after": [],
+        "renamed_colon_files": 93,
+        "value_identical_not_bytes": []
+      },
+      "oof_val": {
+        "after_names_with_at": 93,
+        "after_names_with_double_underscore_from_colon": [],
+        "byte_identical": 157,
+        "different": [],
+        "missing_after": [],
+        "n_after": 157,
+        "n_before": 157,
+        "only_after": [],
+        "renamed_colon_files": 93,
+        "value_identical_not_bytes": []
+      }
+    },
+    "C_result_jsons": {
+      "different": {},
+      "identical_bytes": 143,
+      "missing_after": [],
+      "n_json": 143,
+      "only_after": [
+        "colon_fix_2026-10-30/cv_regen_level1c.json",
+        "colon_fix_2026-10-30/cv_regen_level1d.json",
+        "colon_fix_2026-10-30/cv_regen_level1e.json",
+        "colon_fix_2026-10-30/cv_regen_level1f.json"
+      ],
+      "value_identical_not_bytes": []
+    },
+    "D_inventory": {
+      "changed_same_path": [],
+      "n_after": 618,
+      "n_before": 614,
+      "only_before_are_the_renamed_double_underscore_files": true,
+      "n_only_before": 186,
+      "n_only_after": 190,
+      "only_after_non_oof": [
+        "colon_fix_2026-10-30/cv_regen_level1c.json",
+        "colon_fix_2026-10-30/cv_regen_level1d.json",
+        "colon_fix_2026-10-30/cv_regen_level1e.json",
+        "colon_fix_2026-10-30/cv_regen_level1f.json"
+      ]
+    },
+    "after_root": "experiments/results after the change (2026-10-30)",
+    "before_root": "copy of experiments/results at git HEAD eb7d08e (2026-10-26 snapshot), taken 2026-10-30 before any change",
+    "regen_root": "experiments/results/colon_fix_2026-10-30 (cv_regen_level1*.json)",
+    "verdict": {
+      "oof_all_byte_identical": true,
+      "result_jsons_value_identical": true,
+      "suite_values_identical": true
+    }
+  }
+}

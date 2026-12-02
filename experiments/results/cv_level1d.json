@@ -1,0 +1,234 @@
+{
+  "L1_hand+tfidf_train+sf:core_fine_nointercepts": {
+    "accuracy": 0.7875,
+    "accuracy_ci": [
+      0.6176379811183733,
+      0.9204545454545454
+    ],
+    "auroc": 0.7586763518966908,
+    "auroc_ci": [
+      0.5671191561501991,
+      0.90621220672801
+    ],
+    "balanced_accuracy": 0.794592413236481,
+    "balanced_accuracy_ci": [
+      0.6301550024532762,
+      0.916171477978543
+    ],
+    "chosen_c": {
+      "0.3": 3,
+      "1.0": 3,
+      "10.0": 3,
+      "3.0": 8,
+      "30.0": 11
+    },
+    "frac_pred_robust": 0.625,
+    "n": 80,
+    "n_families": 27,
+    "n_train_rows_mean": 123.03571428571429,
+    "seconds": 75.0,
+    "spec": {
+      "aux": [
+        "sf"
+      ],
+      "blocks": [
+        "hand",
+        "tfidf"
+      ],
+      "grid": [
+        0.3,
+        1.0,
+        3.0,
+        10.0,
+        30.0
+      ],
+      "group_scale": 1.0,
+      "intercepts": false,
+      "layer": -1,
+      "model": "logreg",
+      "name": "L1_hand+tfidf_train+sf:core_fine_nointercepts",
+      "pca": 0,
+      "pooling": "last",
+      "sf_label": "core",
+      "tfidf_max_features": 4000,
+      "tfidf_ngram": [
+        2,
+        4
+      ]
+    },
+    "val_oof": {
+      "accuracy": 0.4166666666666667,
+      "accuracy_ci": [
+        0.28534798534798533,
+        0.6
+      ],
+      "auroc": 0.42222222222222217,
+      "auroc_ci": [
+        0.24298522987310173,
+        0.7083333333333333
+      ],
+      "balanced_accuracy": 0.4222222222222222,
+      "balanced_accuracy_ci": [
+        0.3158200133200133,
+        0.650384615384615
+      ],
+      "frac_pred_robust": 0.5416666666666666,
+      "n": 24,
+      "n_families": 8
+    }
+  },
+  "L1_hand+tfidf_train+sf:mean_fine_nointercepts": {
+    "accuracy": 0.675,
+    "accuracy_ci": [
+      0.4675289384528515,
+      0.8472222222222222
+    ],
+    "auroc": 0.7005649717514124,
+    "auroc_ci": [
+      0.48035854341736695,
+      0.8756120391705068
+    ],
+    "balanced_accuracy": 0.6876513317191284,
+    "balanced_accuracy_ci": [
+      0.49747235576923077,
+      0.8394993414524664
+    ],
+    "chosen_c": {
+      "1.0": 1,
+      "10.0": 3,
+      "3.0": 8,
+      "30.0": 16
+    },
+    "frac_pred_robust": 0.5625,
+    "n": 80,
+    "n_families": 27,
+    "n_train_rows_mean": 121.03571428571429,
+    "seconds": 77.4,
+    "spec": {
+      "aux": [
+        "sf"
+      ],
+      "blocks": [
+        "hand",
+        "tfidf"
+      ],
+      "grid": [
+        0.3,
+        1.0,
+        3.0,
+        10.0,
+        30.0
+      ],
+      "group_scale": 1.0,
+      "intercepts": false,
+      "layer": -1,
+      "model": "logreg",
+      "name": "L1_hand+tfidf_train+sf:mean_fine_nointercepts",
+      "pca": 0,
+      "pooling": "last",
+      "sf_label": "mean",
+      "tfidf_max_features": 4000,
+      "tfidf_ngram": [
+        2,
+        4
+      ]
+    },
+    "val_oof": {
+      "accuracy": 0.375,
+      "accuracy_ci": [
+        0.2398095238095238,
+        0.5238095238095238
+      ],
+      "auroc": 0.34814814814814815,
+      "auroc_ci": [
+        0.24404761904761907,
+        0.5816326530612245
+      ],
+      "balanced_accuracy": 0.34444444444444444,
+      "balanced_accuracy_ci": [
+        0.2619047619047619,
+        0.5167045454545455
+      ],
+      "frac_pred_robust": 0.4166666666666667,
+      "n": 24,
+      "n_families": 8
+    }
+  },
+  "L1_hand+tfidf_train+sf:strict_fine_nointercepts": {
+    "accuracy": 0.7,
+    "accuracy_ci": [
+      0.49437541308658295,
+      0.8735662431941924
+    ],
+    "auroc": 0.7191283292978209,
+    "auroc_ci": [
+      0.5269195935643304,
+      0.8808325639524407
+    ],
+    "balanced_accuracy": 0.7506053268765133,
+    "balanced_accuracy_ci": [
+      0.5705336104385726,
+      0.8960254787585297
+    ],
+    "chosen_c": {
+      "0.3": 1,
+      "1.0": 5,
+      "3.0": 3,
+      "30.0": 19
+    },
+    "frac_pred_robust": 0.5125,
+    "n": 80,
+    "n_families": 27,
+    "n_train_rows_mean": 104.35714285714286,
+    "seconds": 70.6,
+    "spec": {
+      "aux": [
+        "sf"
+      ],
+      "blocks": [
+        "hand",
+        "tfidf"
+      ],
+      "grid": [
+        0.3,
+        1.0,
+        3.0,
+        10.0,
+        30.0
+      ],
+      "group_scale": 1.0,
+      "intercepts": false,
+      "layer": -1,
+      "model": "logreg",
+      "name": "L1_hand+tfidf_train+sf:strict_fine_nointercepts",
+      "pca": 0,
+      "pooling": "last",
+      "sf_label": "strict",
+      "tfidf_max_features": 4000,
+      "tfidf_ngram": [
+        2,
+        4
+      ]
+    },
+    "val_oof": {
+      "accuracy": 0.4166666666666667,
+      "accuracy_ci": [
+        0.28534798534798533,
+        0.6
+      ],
+      "auroc": 0.34814814814814815,
+      "auroc_ci": [
+        0.24404761904761907,
+        0.5816326530612245
+      ],
+      "balanced_accuracy": 0.37777777777777777,
+      "balanced_accuracy_ci": [
+        0.3021739130434783,
+        0.5666666666666667
+      ],
+      "frac_pred_robust": 0.375,
+      "n": 24,
+      "n_families": 8
+    }
+  }
+}

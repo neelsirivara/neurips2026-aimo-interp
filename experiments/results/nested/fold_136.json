@@ -1,0 +1,300 @@
+{
+  "chosen": {
+    "aux": "train",
+    "inner_auc": 0.75,
+    "inner_bal": 0.737281,
+    "layer": 18,
+    "name": "L2_hidden_last_L18_train",
+    "pooling": "last"
+  },
+  "family": 136,
+  "inner_table": {
+    "L2_hidden_last_L00_train": {
+      "auc": 0.3675438596491228,
+      "bal": 0.3605263157894737
+    },
+    "L2_hidden_last_L00_train+sf+math": {
+      "auc": 0.2175438596491228,
+      "bal": 0.5
+    },
+    "L2_hidden_last_L02_train": {
+      "auc": 0.7201754385964912,
+      "bal": 0.6820175438596492
+    },
+    "L2_hidden_last_L02_train+sf+math": {
+      "auc": 0.6464912280701754,
+      "bal": 0.5434210526315789
+    },
+    "L2_hidden_last_L04_train": {
+      "auc": 0.7087719298245614,
+      "bal": 0.6583333333333333
+    },
+    "L2_hidden_last_L04_train+sf+math": {
+      "auc": 0.5464912280701754,
+      "bal": 0.5232456140350877
+    },
+    "L2_hidden_last_L06_train": {
+      "auc": 0.6631578947368421,
+      "bal": 0.6144736842105263
+    },
+    "L2_hidden_last_L06_train+sf+math": {
+      "auc": 0.5517543859649123,
+      "bal": 0.5057017543859649
+    },
+    "L2_hidden_last_L08_train": {
+      "auc": 0.662280701754386,
+      "bal": 0.6320175438596491
+    },
+    "L2_hidden_last_L08_train+sf+math": {
+      "auc": 0.6614035087719299,
+      "bal": 0.5307017543859649
+    },
+    "L2_hidden_last_L10_train": {
+      "auc": 0.6912280701754386,
+      "bal": 0.6596491228070176
+    },
+    "L2_hidden_last_L10_train+sf+math": {
+      "auc": 0.7298245614035088,
+      "bal": 0.7359649122807017
+    },
+    "L2_hidden_last_L12_train": {
+      "auc": 0.7228070175438597,
+      "bal": 0.6846491228070175
+    },
+    "L2_hidden_last_L12_train+sf+math": {
+      "auc": 0.7333333333333334,
+      "bal": 0.6859649122807017
+    },
+    "L2_hidden_last_L14_train": {
+      "auc": 0.7754385964912281,
+      "bal": 0.649561403508772
+    },
+    "L2_hidden_last_L14_train+sf+math": {
+      "auc": 0.6947368421052632,
+      "bal": 0.5859649122807018
+    },
+    "L2_hidden_last_L16_train": {
+      "auc": 0.781578947368421,
+      "bal": 0.649561403508772
+    },
+    "L2_hidden_last_L16_train+sf+math": {
+      "auc": 0.7394736842105263,
+      "bal": 0.5859649122807018
+    },
+    "L2_hidden_last_L18_train": {
+      "auc": 0.75,
+      "bal": 0.737280701754386
+    },
+    "L2_hidden_last_L18_train+sf+math": {
+      "auc": 0.7166666666666667,
+      "bal": 0.5723684210526316
+    },
+    "L2_hidden_last_L20_train": {
+      "auc": 0.6877192982456141,
+      "bal": 0.6008771929824561
+    },
+    "L2_hidden_last_L20_train+sf+math": {
+      "auc": 0.6789473684210525,
+      "bal": 0.5723684210526316
+    },
+    "L2_hidden_last_L22_train": {
+      "auc": 0.6850877192982455,
+      "bal": 0.7197368421052632
+    },
+    "L2_hidden_last_L22_train+sf+math": {
+      "auc": 0.7605263157894737,
+      "bal": 0.5973684210526315
+    },
+    "L2_hidden_last_L24_train": {
+      "auc": 0.7000000000000001,
+      "bal": 0.6934210526315789
+    },
+    "L2_hidden_last_L24_train+sf+math": {
+      "auc": 0.7140350877192982,
+      "bal": 0.6223684210526316
+    },
+    "L2_hidden_last_L26_train": {
+      "auc": 0.6798245614035087,
+      "bal": 0.6622807017543859
+    },
+    "L2_hidden_last_L26_train+sf+math": {
+      "auc": 0.8052631578947368,
+      "bal": 0.6223684210526316
+    },
+    "L2_hidden_last_L28_train": {
+      "auc": 0.7245614035087719,
+      "bal": 0.6447368421052632
+    },
+    "L2_hidden_last_L28_train+sf+math": {
+      "auc": 0.8114035087719298,
+      "bal": 0.5973684210526315
+    },
+    "L2_hidden_last_L30_train": {
+      "auc": 0.6815789473684211,
+      "bal": 0.6096491228070176
+    },
+    "L2_hidden_last_L30_train+sf+math": {
+      "auc": 0.8140350877192983,
+      "bal": 0.6311403508771929
+    },
+    "L2_hidden_last_L32_train": {
+      "auc": 0.6833333333333333,
+      "bal": 0.618421052631579
+    },
+    "L2_hidden_last_L32_train+sf+math": {
+      "auc": 0.7245614035087719,
+      "bal": 0.6223684210526316
+    },
+    "L2_hidden_mean_L00_train": {
+      "auc": 0.5052631578947369,
+      "bal": 0.513157894736842
+    },
+    "L2_hidden_mean_L00_train+sf+math": {
+      "auc": 0.5008771929824561,
+      "bal": 0.4942982456140351
+    },
+    "L2_hidden_mean_L02_train": {
+      "auc": 0.6070175438596491,
+      "bal": 0.5907894736842105
+    },
+    "L2_hidden_mean_L02_train+sf+math": {
+      "auc": 0.519298245614035,
+      "bal": 0.5057017543859649
+    },
+    "L2_hidden_mean_L04_train": {
+      "auc": 0.5736842105263158,
+      "bal": 0.5907894736842105
+    },
+    "L2_hidden_mean_L04_train+sf+math": {
+      "auc": 0.5596491228070175,
+      "bal": 0.4956140350877193
+    },
+    "L2_hidden_mean_L06_train": {
+      "auc": 0.543859649122807,
+      "bal": 0.5644736842105263
+    },
+    "L2_hidden_mean_L06_train+sf+math": {
+      "auc": 0.4833333333333333,
+      "bal": 0.4881578947368421
+    },
+    "L2_hidden_mean_L08_train": {
+      "auc": 0.5228070175438597,
+      "bal": 0.5070175438596491
+    },
+    "L2_hidden_mean_L08_train+sf+math": {
+      "auc": 0.6508771929824562,
+      "bal": 0.5956140350877193
+    },
+    "L2_hidden_mean_L10_train": {
+      "auc": 0.5421052631578948,
+      "bal": 0.5570175438596492
+    },
+    "L2_hidden_mean_L10_train+sf+math": {
+      "auc": 0.7973684210526315,
+      "bal": 0.6807017543859649
+    },
+    "L2_hidden_mean_L12_train": {
+      "auc": 0.5614035087719298,
+      "bal": 0.5644736842105263
+    },
+    "L2_hidden_mean_L12_train+sf+math": {
+      "auc": 0.7859649122807018,
+      "bal": 0.7333333333333334
+    },
+    "L2_hidden_mean_L14_train": {
+      "auc": 0.5736842105263158,
+      "bal": 0.6157894736842104
+    },
+    "L2_hidden_mean_L14_train+sf+math": {
+      "auc": 0.6824561403508771,
+      "bal": 0.6820175438596492
+    },
+    "L2_hidden_mean_L16_train": {
+      "auc": 0.5745614035087718,
+      "bal": 0.6657894736842105
+    },
+    "L2_hidden_mean_L16_train+sf+math": {
+      "auc": 0.712280701754386,
+      "bal": 0.6570175438596491
+    },
+    "L2_hidden_mean_L18_train": {
+      "auc": 0.6175438596491227,
+      "bal": 0.5907894736842105
+    },
+    "L2_hidden_mean_L18_train+sf+math": {
+      "auc": 0.6622807017543859,
+      "bal": 0.6982456140350877
+    },
+    "L2_hidden_mean_L20_train": {
+      "auc": 0.5798245614035088,
+      "bal": 0.5407894736842105
+    },
+    "L2_hidden_mean_L20_train+sf+math": {
+      "auc": 0.6192982456140351,
+      "bal": 0.6644736842105263
+    },
+    "L2_hidden_mean_L22_train": {
+      "auc": 0.5333333333333332,
+      "bal": 0.5907894736842105
+    },
+    "L2_hidden_mean_L22_train+sf+math": {
+      "auc": 0.5991228070175438,
+      "bal": 0.6807017543859649
+    },
+    "L2_hidden_mean_L24_train": {
+      "auc": 0.5078947368421052,
+      "bal": 0.5394736842105263
+    },
+    "L2_hidden_mean_L24_train+sf+math": {
+      "auc": 0.537719298245614,
+      "bal": 0.6368421052631579
+    },
+    "L2_hidden_mean_L26_train": {
+      "auc": 0.525438596491228,
+      "bal": 0.5907894736842105
+    },
+    "L2_hidden_mean_L26_train+sf+math": {
+      "auc": 0.618421052631579,
+      "bal": 0.6293859649122807
+    },
+    "L2_hidden_mean_L28_train": {
+      "auc": 0.5605263157894737,
+      "bal": 0.6657894736842105
+    },
+    "L2_hidden_mean_L28_train+sf+math": {
+      "auc": 0.643859649122807,
+      "bal": 0.6644736842105263
+    },
+    "L2_hidden_mean_L30_train": {
+      "auc": 0.5622807017543859,
+      "bal": 0.6657894736842105
+    },
+    "L2_hidden_mean_L30_train+sf+math": {
+      "auc": 0.6289473684210527,
+      "bal": 0.6206140350877193
+    },
+    "L2_hidden_mean_L32_train": {
+      "auc": 0.6105263157894736,
+      "bal": 0.6657894736842105
+    },
+    "L2_hidden_mean_L32_train+sf+math": {
+      "auc": 0.6859649122807018,
+      "bal": 0.5706140350877194
+    }
+  },
+  "pred": [
+    {
+      "idx": 11,
+      "score": -1.7382128520062547
+    },
+    {
+      "idx": 47,
+      "score": -1.6894599994637236
+    },
+    {
+      "idx": 71,
+      "score": -2.0351163619022925
+    }
+  ],
+  "seconds": 119.2
+}

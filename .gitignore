@@ -1,0 +1,85 @@
+# caches and large intermediates
+experiments/results/cache/
+experiments/results/**/timeseries.csv
+experiments/results/**/*.png
+kit/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.npy
+*.npz
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+*.wav
+*.flac
+*.tar.bz2
+# LaTeX build products (keep main.pdf)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls
+paper/build*.log
+paper/bibtex.log
+# stray build logs at the repo root
+/*.log
+texput.log
+# secrets never belong here
+*.token
+*_token*
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# confidential: reviews written by us and reviews/briefs/drafts about our report
+reviews/
+reviews_received/
+
+# internal working notes and process logs (not for readers)
+STATUS.md
+DEEP_DIVE.md
+OPENREVIEW_FORM_FIELDS.md
+paper/review/
+experiments/mac_features/MAC_FEATURES_REPORT.md
+experiments/mac_features/PROGRESS.md
+experiments/mac_features/scripts/sync_from_mac.sh
+experiments/results/round4/LIT_NOTES.md
+
+# third-party data: the organisers' datasets, MATH problem texts and model generations of those
+# problems are not redistributed; README.md ("Data") gives the download and rebuild step.
+experiments/results/data/*
+!experiments/results/data/data_summary.json
+experiments/mac_features/generations/
+experiments/mac_features/features/
+
+# run logs (machine-specific absolute paths, no information beyond the result files)
+experiments/mac_features/logs/
+experiments/results/logs/
+experiments/results/round4/logs/
+
+# report backups, alternative builds, drafts and the anonymous-submission versions
+paper/*_pre_*
+paper/figures/pre_*/
+paper/main_anon*
+paper/main_long*
+paper/main_alt_title*
+paper/make_alt_title.py
+paper/build_*.sh
+paper/*_r5.txt
+paper/template_reference.tex
+paper/AUDIT_pre_*
+
+# anonymised supplementary archive of the submission (embeds excluded files)
+submission/code_anon*
+submission/make_code_anon.py

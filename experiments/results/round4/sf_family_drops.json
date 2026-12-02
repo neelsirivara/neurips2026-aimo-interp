@@ -1,0 +1,26 @@
+{
+  "argmax_family_among_nonrobust": {
+    "distract": 1,
+    "domain": 5,
+    "rename": 3,
+    "rephrase": 4,
+    "typos": 1
+  },
+  "mean_decay_by_family": {
+    "distract": 0.06617192857142858,
+    "domain": 0.08473060714285714,
+    "rename": 0.05392703571428572,
+    "rephrase": 0.08538960714285715,
+    "typos": 0.06923316071428572
+  },
+  "n_core_nonrobust": 14,
+  "n_pairs": 56,
+  "nonrobust_only_domain_ge_025": 2,
+  "nonrobust_with_family_drop_ge_025": {
+    "distract": 4,
+    "domain": 9,
+    "rename": 6,
+    "rephrase": 10,
+    "typos": 8
+  }
+}

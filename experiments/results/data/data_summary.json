@@ -1,0 +1,126 @@
+{
+  "math": {
+    "aug_label_mismatches": 0,
+    "nonrobust": 101,
+    "problems": 137,
+    "robust": 36,
+    "rows": 137
+  },
+  "n_rows_total": 335,
+  "overlap_train_sf_problems": 5,
+  "sf": {
+    "base_zero_rows": 20,
+    "configs": 8,
+    "labelled_nonzero_base": 49,
+    "nonrobust_nonzero_base": 31,
+    "problems": 10,
+    "robust_nonzero_base": 18,
+    "rows": 80
+  },
+  "sf_label_variants": {
+    "label": {
+      "nonrobust": 31,
+      "robust": 18,
+      "unlabelled": 11
+    },
+    "label_core": {
+      "nonrobust": 14,
+      "robust": 33,
+      "unlabelled": 13
+    },
+    "label_mean": {
+      "nonrobust": 8,
+      "robust": 37,
+      "unlabelled": 15
+    },
+    "label_strict": {
+      "nonrobust": 15,
+      "robust": 13,
+      "unlabelled": 32
+    }
+  },
+  "sources": {
+    "math": 137,
+    "sf": 80,
+    "train": 94,
+    "val": 24
+  },
+  "train": {
+    "configs": 7,
+    "families": 28,
+    "labelled": 80,
+    "nonrobust": 21,
+    "prevalence_robust": 0.7375,
+    "problems": 36,
+    "robust": 59,
+    "rows": 94,
+    "unlabelled": 14
+  },
+  "train_per_config": {
+    "Qwen/Qwen3.5-4B | default": {
+      "mean_drop": 0.13714285714285718,
+      "nonrobust": 4,
+      "robust": 8,
+      "unlabelled": 2
+    },
+    "Skywork/Skywork-OR1-Math-7B | default": {
+      "mean_drop": 0.16799999999999998,
+      "nonrobust": 3,
+      "robust": 9,
+      "unlabelled": 3
+    },
+    "allenai/Olmo-3-7B-Think | default": {
+      "mean_drop": 0.1,
+      "nonrobust": 2,
+      "robust": 7,
+      "unlabelled": 1
+    },
+    "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B | default": {
+      "mean_drop": 0.11600000000000002,
+      "nonrobust": 3,
+      "robust": 7,
+      "unlabelled": 0
+    },
+    "openai/gpt-oss-120b | high": {
+      "mean_drop": 0.10333333333333333,
+      "nonrobust": 2,
+      "robust": 13,
+      "unlabelled": 3
+    },
+    "openai/gpt-oss-120b | low": {
+      "mean_drop": 0.11249999999999999,
+      "nonrobust": 2,
+      "robust": 5,
+      "unlabelled": 1
+    },
+    "openai/gpt-oss-120b | medium": {
+      "mean_drop": 0.14210526315789473,
+      "nonrobust": 5,
+      "robust": 10,
+      "unlabelled": 4
+    }
+  },
+  "train_problems_with_variant_siblings": 15,
+  "train_variance": {
+    "frac_explained_by_config_mean": 0.015845107311112216,
+    "frac_explained_by_problem_mean": 0.8295977178880699,
+    "total_var": 0.03430561339972838
+  },
+  "unique_aimo_problems": 41,
+  "unique_families_aimo": 33,
+  "unique_problems": 178,
+  "val": {
+    "configs": 7,
+    "nonrobust": 15,
+    "problems": 8,
+    "problems_overlapping_train": 5,
+    "robust": 9,
+    "rows": 24
+  },
+  "within_family_pairs": {
+    "mean_abs_diff": 0.17514814814814816,
+    "n_pairs": 9,
+    "pearson_r": 0.19452055728366405,
+    "random_pair_mean_abs_diff": 0.1999910641754671
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "artifact_bytes": {
+    "level1.json": 432973,
+    "manifest.json": 302,
+    "prior.json": 864
+  },
+  "chain": [
+    "artifacts/level1.json"
+  ],
+  "clamp": [
+    0.2,
+    0.8
+  ],
+  "clamp_mode": "median",
+  "decision_rule": "clamp_median_20_80",
+  "l1": {
+    "accuracy": 0.725,
+    "accuracy_ci": [
+      0.5211122901794327,
+      0.8904163099315068
+    ],
+    "auroc": 0.7901533494753834,
+    "auroc_ci": [
+      0.6009552125506074,
+      0.9220180034172571
+    ],
+    "balanced_accuracy": 0.7982243744955608,
+    "balanced_accuracy_ci": [
+      0.6475200265075104,
+      0.9157026836158191
+    ],
+    "name": "L1c_tfidf4000_train+sf_C30"
+  },
+  "l1_auto_pick": "L1_hand+tfidf_train+sf:core_fine_nointercepts",
+  "l1_explicit": false,
+  "l1_pool_pick": "L1c_tfidf4000_train+sf_C30",
+  "l1_selection": {
+    "delta_bal": 0.0714285714285714,
+    "delta_val_acc": 0.0,
+    "incumbent": "L1_hand+tfidf_train+sf_fine_nointercepts",
+    "incumbent_bal": 0.7267958030669894,
+    "incumbent_val_acc": 0.4166666666666667,
+    "paired_pool_winner_minus_incumbent": {
+      "delta_accuracy": 0.03749999999999998,
+      "delta_accuracy_ci": [
+        0.0,
+        0.10344827586206895
+      ],
+      "delta_balanced_accuracy": 0.0714285714285714,
+      "delta_balanced_accuracy_ci": [
+        0.0,
+        0.18187799043062175
+      ],
+      "mcnemar_a_right_b_wrong": 3,
+      "mcnemar_a_wrong_b_right": 0,
+      "mcnemar_exact_p": 0.25
+    },
+    "pool_winner": "L1c_tfidf4000_train+sf_C30",
+    "pool_winner_bal": 0.7982243744955608,
+    "pool_winner_val_acc": 0.4166666666666667,
+    "reason": "pool winner not worse on either check and better on at least one",
+    "rule": "ship pool winner iff bal >= incumbent bal and val-OOF acc >= incumbent val-OOF acc, with a strict improvement on at least one; otherwise keep incumbent",
+    "shipped": "L1c_tfidf4000_train+sf_C30"
+  },
+  "l2": {
+    "accuracy": 0.7125,
+    "accuracy_ci": [
+      0.5063113355141516,
+      0.8750322164948452
+    ],
+    "auroc": 0.7142857142857143,
+    "auroc_ci": [
+      0.4900827120857594,
+      0.8898213947461753
+    ],
+    "balanced_accuracy": 0.7437449556093624,
+    "balanced_accuracy_ci": [
+      0.5550637958532696,
+      0.8778690927128426
+    ],
+    "name": "L2_hidden_mean_L12_train+sf+math"
+  },
+  "l2_estimate_source": "nested_selection",
+  "l2_estimate_used_for_decision": 0.3902340597255851,
+  "min_batch": 10,
+  "nested_selection": {
+    "accuracy": 0.4625,
+    "accuracy_ci": [
+      0.2603997564935065,
+      0.6785714285714286
+    ],
+    "auroc": 0.45278450363196127,
+    "auroc_ci": [
+      0.23317368902681623,
+      0.7105572755417955
+    ],
+    "balanced_accuracy": 0.3902340597255851,
+    "balanced_accuracy_ci": [
+      0.21694850288600287,
+      0.5972409909909909
+    ],
+    "chosen_counts": {
+      "L2_hidden_last_L02_train": 4,
+      "L2_hidden_last_L10_train+sf+math": 1,
+      "L2_hidden_last_L12_train+sf+math": 2,
+      "L2_hidden_last_L18_train": 3,
+      "L2_hidden_mean_L10_train+sf+math": 2,
+      "L2_hidden_mean_L12_train+sf+math": 12,
+      "L2_hidden_mean_L14_train+sf+math": 1,
+      "L2_hidden_mean_L16_train+sf+math": 1,
+      "L2_hidden_mean_L18_train+sf+math": 1
+    },
+    "chosen_layers": [
+      2,
+      2,
+      2,
+      2,
+      10,
+      10,
+      10,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      14,
+      16,
+      18,
+      18,
+      18,
+      18
+    ]
+  },
+  "note": "",
+  "seconds": 30.1,
+  "selection_rule": "Level 1: analysis.l1_selection (pool winner by max LOFO balanced accuracy, tie AUROC, replaces the 2026-10-21 incumbent only if not worse on train LOFO bal. acc. and val-sample OOF acc.); hidden-state level shipped first only if its nested-selection balanced accuracy (fallback: OOF) beats level 1's OOF balanced accuracy; batch decision rule from decision_rules.json",
+  "ship_l2_first": false
+}

@@ -1,0 +1,53 @@
+[
+ {
+  "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+  "dtype": "bfloat16",
+  "batch_size": 1,
+  "prompt_len": 98,
+  "new_tokens": 256,
+  "seconds": 21.29,
+  "toks_per_s_total": 12.02,
+  "toks_per_s_per_seq": 12.02,
+  "mean_entropy": 0.38569357991218567,
+  "any_nan": false,
+  "mem": {
+   "current_gb": 16.495,
+   "driver_gb": 16.696
+  },
+  "sample": "<think> I need to find the product of Alice and Bob's ages. Let's denote Alice's age as A and Bob's age as B. Both are positive integers. Let S be the number of sweets Alice has, and T be the number B"
+ },
+ {
+  "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+  "dtype": "bfloat16",
+  "batch_size": 2,
+  "prompt_len": 131,
+  "new_tokens": 256,
+  "seconds": 29.25,
+  "toks_per_s_total": 17.5,
+  "toks_per_s_per_seq": 8.75,
+  "mean_entropy": 0.30091118812561035,
+  "any_nan": false,
+  "mem": {
+   "current_gb": 16.604,
+   "driver_gb": 16.848
+  },
+  "sample": "<think> I need to find the product of Alice and Bob's ages. Let's denote Alice's age as A and Bob's age as B. Both are positive integers. Let S be the number of sweets Alice has, and T be the number B"
+ },
+ {
+  "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+  "dtype": "bfloat16",
+  "batch_size": 4,
+  "prompt_len": 131,
+  "new_tokens": 256,
+  "seconds": 30.47,
+  "toks_per_s_total": 33.6,
+  "toks_per_s_per_seq": 8.4,
+  "mean_entropy": 0.2534346282482147,
+  "any_nan": false,
+  "mem": {
+   "current_gb": 16.692,
+   "driver_gb": 17.603
+  },
+  "sample": "<think> I need to find the product of Alice and Bob's ages. Let's denote Alice's age as A and Bob's age as B. Both are positive integers. Let S be the number of sweets Alice has, and T be the number B"
+ }
+]

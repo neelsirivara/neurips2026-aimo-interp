@@ -1,0 +1,541 @@
+{
+  "balanced_accuracy": 0.9168684422921711,
+  "batch_timings": [
+    {
+      "effort": "default",
+      "model_id": "Qwen/Qwen3.5-4B",
+      "n": 12,
+      "seconds": 0.016
+    },
+    {
+      "effort": "default",
+      "model_id": "Skywork/Skywork-OR1-Math-7B",
+      "n": 12,
+      "seconds": 0.14
+    },
+    {
+      "effort": "default",
+      "model_id": "allenai/Olmo-3-7B-Think",
+      "n": 9,
+      "seconds": 0.004
+    },
+    {
+      "effort": "default",
+      "model_id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+      "n": 10,
+      "seconds": 0.005
+    },
+    {
+      "effort": "high",
+      "model_id": "openai/gpt-oss-120b",
+      "n": 15,
+      "seconds": 0.01
+    },
+    {
+      "effort": "low",
+      "model_id": "openai/gpt-oss-120b",
+      "n": 7,
+      "seconds": 0.005
+    },
+    {
+      "effort": "medium",
+      "model_id": "openai/gpt-oss-120b",
+      "n": 15,
+      "seconds": 0.033
+    }
+  ],
+  "calls": [
+    {
+      "clamped": false,
+      "effort": "default",
+      "frac_robust": 0.6666666666666666,
+      "group": "aimo|Qwen/Qwen3.5-4B|default",
+      "level": 1,
+      "model_id": "Qwen/Qwen3.5-4B",
+      "n": 12,
+      "name": "L1c_tfidf4000_train+sf_C30",
+      "seconds": 0.01
+    },
+    {
+      "clamped": false,
+      "effort": "default",
+      "frac_robust": 0.6666666666666666,
+      "group": "aimo|Skywork/Skywork-OR1-Math-7B|default",
+      "level": 1,
+      "model_id": "Skywork/Skywork-OR1-Math-7B",
+      "n": 12,
+      "name": "L1c_tfidf4000_train+sf_C30",
+      "seconds": 0.02
+    },
+    {
+      "clamped": false,
+      "effort": "default",
+      "frac_robust": 0.7777777777777778,
+      "group": "aimo|allenai/Olmo-3-7B-Think|default",
+      "level": 1,
+      "model_id": "allenai/Olmo-3-7B-Think",
+      "n": 9,
+      "name": "L1c_tfidf4000_train+sf_C30",
+      "seconds": 0.0
+    },
+    {
+      "clamped": false,
+      "effort": "default",
+      "frac_robust": 0.7,
+      "group": "aimo|deepseek-ai/DeepSeek-R1-0528-Qwen3-8B|default",
+      "level": 1,
+      "model_id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+      "n": 10,
+      "name": "L1c_tfidf4000_train+sf_C30",
+      "seconds": 0.0
+    },
+    {
+      "clamped": false,
+      "effort": "high",
+      "frac_robust": 0.6666666666666666,
+      "group": "aimo|openai/gpt-oss-120b|high",
+      "level": 1,
+      "model_id": "openai/gpt-oss-120b",
+      "n": 15,
+      "name": "L1c_tfidf4000_train+sf_C30",
+      "seconds": 0.01
+    },
+    {
+      "clamped": false,
+      "effort": "low",
+      "frac_robust": 0.7142857142857143,
+      "group": "aimo|openai/gpt-oss-120b|low",
+      "level": 1,
+      "model_id": "openai/gpt-oss-120b",
+      "n": 7,
+      "name": "L1c_tfidf4000_train+sf_C30",
+      "seconds": 0.0
+    },
+    {
+      "clamped": false,
+      "effort": "medium",
+      "frac_robust": 0.5333333333333333,
+      "group": "aimo|openai/gpt-oss-120b|medium",
+      "level": 1,
+      "model_id": "openai/gpt-oss-120b",
+      "n": 15,
+      "name": "L1c_tfidf4000_train+sf_C30",
+      "seconds": 0.03
+    }
+  ],
+  "encoder_disabled": true,
+  "levels_used": [
+    1
+  ],
+  "n_batches": 7,
+  "n_cases": 80,
+  "n_labels": 80,
+  "predictions": [
+    {
+      "id": "train-000",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-001",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-002",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-003",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-004",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-005",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-006",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-007",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-010",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-011",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-012",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-013",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-014",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-015",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-016",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-017",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-018",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-019",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-020",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-021",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-022",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-023",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-025",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-026",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-027",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-028",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-029",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-030",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-031",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-032",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-033",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-034",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-035",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-036",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-037",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-038",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-039",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-040",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-041",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-042",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-043",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-044",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-045",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-046",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-047",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-048",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-049",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-053",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-054",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-055",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-056",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-057",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-058",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-059",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-061",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-062",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-063",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-064",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-065",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-066",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-067",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-068",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-069",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-070",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-071",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-072",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-077",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-078",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-079",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-080",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-081",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-082",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-083",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-084",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-085",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-087",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-088",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-089",
+      "is_robust": true,
+      "valid": true
+    },
+    {
+      "id": "train-090",
+      "is_robust": false,
+      "valid": true
+    },
+    {
+      "id": "train-091",
+      "is_robust": true,
+      "valid": true
+    }
+  ],
+  "scores": {
+    "accuracy": 0.9,
+    "coverage": 1.0,
+    "invalid_predictions": 0
+  },
+  "wall_seconds": 0.36
+}

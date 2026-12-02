@@ -1,0 +1,22 @@
+{
+  "balanced_accuracy": 0.9168684422921711,
+  "bundle": "C:\\Users\\neels\\AppData\\Local\\Temp\\claude\\C--Users-neels-Downloads-gen-papers-2-fable-effort\\ea677ce8-d622-4748-9725-0e04149789f4\\scratchpad\\bundle_mock",
+  "cases": "train_cases",
+  "clamped_batches": 0,
+  "deterministic": null,
+  "frac_pred_robust": 0.6625,
+  "levels_used": [
+    1
+  ],
+  "n_cases": 80,
+  "runs": 1,
+  "scores": {
+    "accuracy": 0.9,
+    "coverage": 1.0,
+    "invalid_predictions": 0
+  },
+  "tag": "r4_nocuda_contract",
+  "wall_seconds": [
+    2.8
+  ]
+}

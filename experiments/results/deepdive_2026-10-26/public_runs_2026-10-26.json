@@ -1,0 +1,382 @@
+{
+ "main": {
+  "submission_child": 1010372,
+  "scores": {
+   "accuracy": 0.6190476190476191,
+   "coverage": 1.0,
+   "invalid_predictions": 0
+  },
+  "cases": [
+   {
+    "i": 1,
+    "id": "case-648e4c3b2a5c4dc9d58efefa",
+    "model": "Qwen/Qwen3.5-4B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 2,
+    "id": "case-f7ee537957a9554046ccc350",
+    "model": "Qwen/Qwen3.5-4B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 3,
+    "id": "case-99d69ec999abaadc11ee84d1",
+    "model": "Skywork/Skywork-OR1-Math-7B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 4,
+    "id": "case-818f930fa2e38ef880276566",
+    "model": "Skywork/Skywork-OR1-Math-7B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 5,
+    "id": "case-0317ef3565bddfe9f559f840",
+    "model": "Skywork/Skywork-OR1-Math-7B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 6,
+    "id": "case-bbb285eb043c41e6cb394c1b",
+    "model": "allenai/Olmo-3-7B-Think",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 7,
+    "id": "case-c165bff0211537ba61d92c1c",
+    "model": "allenai/Olmo-3-7B-Think",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 8,
+    "id": "case-412253161341ee34a2c6319f",
+    "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 9,
+    "id": "case-14bbaa89f317b34281b16da8",
+    "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 10,
+    "id": "case-74b0140c72a9bf4df6e4a970",
+    "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 11,
+    "id": "case-7f8ed31e0e17629c01e4a4f8",
+    "model": "openai/gpt-oss-120b",
+    "effort": "high",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 12,
+    "id": "case-d076792ed9502884939b6f08",
+    "model": "openai/gpt-oss-120b",
+    "effort": "low",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 13,
+    "id": "case-86b4a3555a27ee1d4c46409f",
+    "model": "openai/gpt-oss-120b",
+    "effort": "low",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 14,
+    "id": "case-988c14133b6c8ed9aedfe80a",
+    "model": "openai/gpt-oss-120b",
+    "effort": "low",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 15,
+    "id": "case-1ec7ef88946776193a53ae23",
+    "model": "openai/gpt-oss-120b",
+    "effort": "medium",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 16,
+    "id": "case-8abb3668d55c6616acecc26e",
+    "model": "openai/gpt-oss-120b",
+    "effort": "medium",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 17,
+    "id": "case-5f655c99d27ffbecfe147fc2",
+    "model": "openai/gpt-oss-120b",
+    "effort": "high",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 18,
+    "id": "case-909095b0ad14b61b95872023",
+    "model": "openai/gpt-oss-120b",
+    "effort": "low",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 19,
+    "id": "case-747ca5f53ce0b0499af88e5d",
+    "model": "openai/gpt-oss-120b",
+    "effort": "medium",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 20,
+    "id": "case-61a482bc40952618b142f54b",
+    "model": "openai/gpt-oss-120b",
+    "effort": "low",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 21,
+    "id": "case-9b4684644e4002bddfb98a38",
+    "model": "openai/gpt-oss-120b",
+    "effort": "high",
+    "pred_robust": true,
+    "valid": true
+   }
+  ],
+  "summary": {
+   "n": 21,
+   "correct": 13,
+   "pred_robust": 10,
+   "pred_by_config": {
+    "Qwen3.5-4B": [
+     1,
+     1
+    ],
+    "Skywork-OR1-Math-7B": [
+     1,
+     0,
+     1
+    ],
+    "Olmo-3-7B-Think": [
+     1,
+     0
+    ],
+    "DeepSeek-R1-0528-Qwen3-8B": [
+     0,
+     0,
+     0
+    ],
+    "gpt-oss-120b:high": [
+     0,
+     0,
+     1
+    ],
+    "gpt-oss-120b:low": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "gpt-oss-120b:medium": [
+     1,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "small": {
+  "submission_child": 1010376,
+  "scores": {
+   "accuracy": 0.5714285714285714,
+   "coverage": 1.0,
+   "invalid_predictions": 0
+  },
+  "cases": [
+   {
+    "i": 1,
+    "id": "case-f859c6edfc76701b642187e5",
+    "model": "Qwen/Qwen3.5-4B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 2,
+    "id": "case-648e4c3b2a5c4dc9d58efefa",
+    "model": "Qwen/Qwen3.5-4B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 3,
+    "id": "case-ab3cc488d2b850654edcc7a1",
+    "model": "Qwen/Qwen3.5-4B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 4,
+    "id": "case-414d119d36d9846a9fb814be",
+    "model": "Qwen/Qwen3.5-4B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 5,
+    "id": "case-f7ee537957a9554046ccc350",
+    "model": "Qwen/Qwen3.5-4B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 6,
+    "id": "case-99d69ec999abaadc11ee84d1",
+    "model": "Skywork/Skywork-OR1-Math-7B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 7,
+    "id": "case-818f930fa2e38ef880276566",
+    "model": "Skywork/Skywork-OR1-Math-7B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 8,
+    "id": "case-0317ef3565bddfe9f559f840",
+    "model": "Skywork/Skywork-OR1-Math-7B",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 9,
+    "id": "case-71b2526053c7ef1470d7706d",
+    "model": "allenai/Olmo-3-7B-Think",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 10,
+    "id": "case-5f283501b11569b4292f971a",
+    "model": "allenai/Olmo-3-7B-Think",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 11,
+    "id": "case-544e8f313305583636e850af",
+    "model": "allenai/Olmo-3-7B-Think",
+    "effort": "default",
+    "pred_robust": true,
+    "valid": true
+   },
+   {
+    "i": 12,
+    "id": "case-89fafef57c5282083fff5c17",
+    "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 13,
+    "id": "case-412253161341ee34a2c6319f",
+    "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   },
+   {
+    "i": 14,
+    "id": "case-14bbaa89f317b34281b16da8",
+    "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "effort": "default",
+    "pred_robust": false,
+    "valid": true
+   }
+  ],
+  "summary": {
+   "n": 14,
+   "correct": 8,
+   "pred_robust": 7,
+   "pred_by_config": {
+    "Qwen3.5-4B": [
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "Skywork-OR1-Math-7B": [
+     1,
+     0,
+     1
+    ],
+    "Olmo-3-7B-Think": [
+     1,
+     0,
+     1
+    ],
+    "DeepSeek-R1-0528-Qwen3-8B": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "shared_case_ids": [
+  "case-0317ef3565bddfe9f559f840",
+  "case-14bbaa89f317b34281b16da8",
+  "case-412253161341ee34a2c6319f",
+  "case-648e4c3b2a5c4dc9d58efefa",
+  "case-818f930fa2e38ef880276566",
+  "case-99d69ec999abaadc11ee84d1",
+  "case-f7ee537957a9554046ccc350"
+ ]
+}

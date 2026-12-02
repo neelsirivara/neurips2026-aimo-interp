@@ -1,0 +1,53 @@
+[
+ {
+  "model": "Qwen/Qwen3.5-4B",
+  "dtype": "bfloat16",
+  "batch_size": 1,
+  "prompt_len": 105,
+  "new_tokens": 256,
+  "seconds": 16.36,
+  "toks_per_s_total": 15.65,
+  "toks_per_s_per_seq": 15.65,
+  "mean_entropy": 0.28043103218078613,
+  "any_nan": false,
+  "mem": {
+   "current_gb": 8.48,
+   "driver_gb": 8.871
+  },
+  "sample": "Let $A$ be the number of sweets Alice has. Let $B$ be the number of sweets Bob has. Let $a$ be Alice's age. Let $b$ be Bob's age. The problem states that $A, B, a, b$ are integers. Also, $a, b$ are po"
+ },
+ {
+  "model": "Qwen/Qwen3.5-4B",
+  "dtype": "bfloat16",
+  "batch_size": 2,
+  "prompt_len": 138,
+  "new_tokens": 256,
+  "seconds": 18.97,
+  "toks_per_s_total": 26.99,
+  "toks_per_s_per_seq": 13.5,
+  "mean_entropy": 0.27990561723709106,
+  "any_nan": false,
+  "mem": {
+   "current_gb": 8.553,
+   "driver_gb": 8.862
+  },
+  "sample": "Let $A$ be the number of sweets Alice has. Let $B$ be the number of sweets Bob has. Let $a$ be Alice's age. Let $b$ be Bob's age. The problem states that $A, B, a, b$ are integers. Also, $a, b$ are po"
+ },
+ {
+  "model": "Qwen/Qwen3.5-4B",
+  "dtype": "bfloat16",
+  "batch_size": 4,
+  "prompt_len": 138,
+  "new_tokens": 256,
+  "seconds": 19.25,
+  "toks_per_s_total": 53.18,
+  "toks_per_s_per_seq": 13.3,
+  "mean_entropy": 0.2332293689250946,
+  "any_nan": false,
+  "mem": {
+   "current_gb": 8.69,
+   "driver_gb": 8.997
+  },
+  "sample": "Let $A$ be the number of sweets Alice has. Let $B$ be the number of sweets Bob has. Let $a$ be Alice's age. Let $b$ be Bob's age. The problem states that $A, B, a, b$ are integers. Also, $a, b$ are po"
+ }
+]

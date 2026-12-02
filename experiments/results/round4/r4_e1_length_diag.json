@@ -1,0 +1,113 @@
+{
+  "check_oof_auroc_vs_mac": {
+    "auroc_from_oof_csv": {
+      "COMBINED": 0.5613311331133113,
+      "CONS": 0.47717271727172716,
+      "CONS0": 0.5841584158415841,
+      "S1_c512_agree": 0.3893014301430142,
+      "length": 0.7271727172717272,
+      "text_in_domain": 0.6421892189218922
+    },
+    "max_abs_diff": 0.0
+  },
+  "check_single_feature_auroc_vs_mac": {
+    "max_abs_diff": 0.0,
+    "n_features": 24
+  },
+  "length_diagnostic_descriptive": {
+    "auroc_length_logchars": 0.7399614961496149,
+    "spearman_c0_agree_loglen": -0.16877591764491504,
+    "spearman_c0_lp_orig_loglen": -0.3935669222930364,
+    "spearman_c512_agree_loglen": -0.40328777309018077,
+    "spearman_c512_dlp_loglen": -0.2726112249260936,
+    "spearman_c512_lp_orig_loglen": -0.5062496513565679,
+    "tertiles_c0_agree": {
+      "0": {
+        "auroc": 0.7111111111111111,
+        "n": 46,
+        "n_robust": 1
+      },
+      "1": {
+        "auroc": 0.42578125,
+        "n": 48,
+        "n_robust": 16
+      },
+      "2": {
+        "auroc": 0.506578947368421,
+        "n": 43,
+        "n_robust": 19
+      }
+    },
+    "tertiles_c0_lp_orig": {
+      "0": {
+        "auroc": 0.7333333333333334,
+        "n": 46,
+        "n_robust": 1
+      },
+      "1": {
+        "auroc": 0.451171875,
+        "n": 48,
+        "n_robust": 16
+      },
+      "2": {
+        "auroc": 0.5548245614035088,
+        "n": 43,
+        "n_robust": 19
+      }
+    },
+    "tertiles_c512_agree": {
+      "0": {
+        "auroc": 0.5888888888888889,
+        "n": 46,
+        "n_robust": 1
+      },
+      "1": {
+        "auroc": 0.44921875,
+        "n": 48,
+        "n_robust": 16
+      },
+      "2": {
+        "auroc": 0.5021929824561403,
+        "n": 43,
+        "n_robust": 19
+      }
+    },
+    "tertiles_c512_dlp": {
+      "0": {
+        "auroc": 0.2666666666666667,
+        "n": 46,
+        "n_robust": 1
+      },
+      "1": {
+        "auroc": 0.455078125,
+        "n": 48,
+        "n_robust": 16
+      },
+      "2": {
+        "auroc": 0.4013157894736842,
+        "n": 43,
+        "n_robust": 19
+      }
+    },
+    "tertiles_c512_lp_orig": {
+      "0": {
+        "auroc": 0.2666666666666667,
+        "n": 46,
+        "n_robust": 1
+      },
+      "1": {
+        "auroc": 0.453125,
+        "n": 48,
+        "n_robust": 16
+      },
+      "2": {
+        "auroc": 0.6074561403508772,
+        "n": 43,
+        "n_robust": 19
+      }
+    }
+  },
+  "n": 137,
+  "n_robust": 36,
+  "source": "results/round4/raw/*__t512.jsonl (DeepSeek-R1-0528-Qwen3-8B, MATH); laptop, descriptive, no fitting"
+}

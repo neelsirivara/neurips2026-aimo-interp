@@ -1,0 +1,10 @@
+{
+  "artifacts": [
+    "artifacts/level1.json"
+  ],
+  "created_utc": "2026-10-23T06:33:53Z",
+  "encoder_id": "Qwen/Qwen3.5-4B",
+  "note": "fallback order; each level is a plain-numpy linear scorer (see aimo_robust/model.py)",
+  "package_version": "1.0.0",
+  "prior": "artifacts/prior.json"
+}

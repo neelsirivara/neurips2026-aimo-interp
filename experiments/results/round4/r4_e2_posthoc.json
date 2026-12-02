@@ -1,0 +1,48 @@
+{
+  "cons_math_fit": {
+    "agreement_coefs_all_negative": true,
+    "intercept": -0.028543187844736653,
+    "n": 137,
+    "n_robust": 36,
+    "standardised_coef": {
+      "c0_agree": -0.08392503761774615,
+      "c128_agree": -0.05147130046980026,
+      "c512_agree": -0.05702246325566063,
+      "c512_dlp": -0.1347890375182748,
+      "c512_lp_orig": -0.03327110153244048,
+      "c512_maj_share": -0.12895378602933888
+    }
+  },
+  "e2_agree_vs_drop": {
+    "mean_c512_agree_nonrobust": 0.5111111111111111,
+    "mean_c512_agree_robust": 0.2977777777777778,
+    "n": 42,
+    "spearman_c512_agree_max_drop": 0.322659974296752,
+    "spearman_p": 0.037153444515347876
+  },
+  "e2_n_models": 4,
+  "e2_per_model_below_half": 4,
+  "e2_per_model_c512_agree": {
+    "Qwen/Qwen3.5-4B": {
+      "auroc_c512_agree": 0.1875,
+      "n": 12,
+      "n_robust": 8
+    },
+    "Skywork/Skywork-OR1-Math-7B": {
+      "auroc_c512_agree": 0.37037037037037035,
+      "n": 12,
+      "n_robust": 9
+    },
+    "allenai/Olmo-3-7B-Think": {
+      "auroc_c512_agree": 0.45833333333333337,
+      "n": 8,
+      "n_robust": 6
+    },
+    "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B": {
+      "auroc_c512_agree": 0.30952380952380953,
+      "n": 10,
+      "n_robust": 7
+    }
+  },
+  "note": "post hoc, descriptive, not pre-registered; written after the E2 result was known"
+}

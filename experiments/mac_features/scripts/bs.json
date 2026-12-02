@@ -1,0 +1,10 @@
+{
+ "Qwen_Qwen3.5-4B": 8,
+ "deepseek-ai_DeepSeek-R1-0528-Qwen3-8B": 8,
+ "Skywork_Skywork-OR1-Math-7B": 8,
+ "allenai_Olmo-3-7B-Think": 3,
+ "slice_s": 6000,
+ "max_new_tokens": 4096,
+ "skip_deepseek-ai_DeepSeek-R1-0528-Qwen3-8B": 1,
+ "pause": 0
+}

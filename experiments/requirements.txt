@@ -1,0 +1,16 @@
+# Versions of the reference runs (Python 3.14.5, Windows 11, CPU only). See README.md, "Reproduce".
+# Needed for everything in experiments/src except the hidden-state stages:
+numpy==2.4.6
+pandas==3.0.3
+scikit-learn==1.8.0
+scipy==1.17.1          # round4/r4_eval.py, round4/r4_e2_posthoc.py
+pyarrow==24.0.0        # data.py, round4/r4_sf_types.py (parquet)
+matplotlib==3.10.9     # make_figures.py
+huggingface_hub==1.33.0  # only to download the pinned datasets / encoder (README.md)
+# torch is imported (CPU wheel is enough, no model is loaded) by train_final.py and round4/r4_eval.py;
+# torch + transformers + accelerate and the encoder weights by encode_hidden.py (hidden-state stages; the
+# competition image pins transformers 5.13.0). The CV suites, nested selection, analysis, decision rules,
+# local_eval.py and build_bundle.py need none of them, and neither does the shipped bundle at run time:
+# torch==2.12.0
+# transformers==5.13.0
+# accelerate==1.13.0

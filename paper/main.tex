@@ -1,0 +1,661 @@
+\documentclass{article}
+% Named camera-ready build (2026-12-01). main_anon.tex defines \aimoanon and inputs this file; the anonymous PDF
+% submitted on 2026-11-06 is kept as main_anon_submitted_2026-11-06.pdf and is not rebuilt.
+% Build: pdflatex main; bibtex main; pdflatex main; pdflatex main.
+% Page rule: main text <= 5 pages, excluding the AI Use Statement, Limitations, references and appendix.
+% The main text ends with Section 5 (Conclusion).
+\ifdefined\aimoanon
+  \usepackage[dblblindworkshop]{neurips_2026}
+\else
+  \usepackage[sglblindworkshop, final]{neurips_2026}
+\fi
+\workshoptitle{AIMO Interpretability Challenge (NeurIPS 2026 Competition Track), technical report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Fragility Lives Mostly in the Problem: Problem-Level Signal and Pre-registered Negative Results in the AIMO Interpretability Challenge}, pdfauthor={Neel Sirivara}}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[font=small,skip=4pt]{caption}
+\input{results_macros}
+\input{leaderboard_macros}
+\input{results_macros_rv2}
+\input{results_macros_cr1201}
+
+\ifdefined\aimoanon
+  \newcommand{\RepoLink}{the anonymised archive submitted as supplementary material}
+  \newcommand{\MainRunID}{\emph{not shown}}
+  \newcommand{\SmallRunID}{\emph{not shown}}
+  \newcommand{\RunIDNote}{}
+\else
+  \newcommand{\RepoLink}{\url{https://github.com/neelsirivara/neurips2026-aimo-interp}}
+  \newcommand{\MainRunID}{\LBMainRun}
+  \newcommand{\SmallRunID}{\LBSmallRun}
+  \newcommand{\RunIDNote}{Run IDs are the Codabench submission IDs of the two runs.}
+\fi
+
+\title{Fragility Lives Mostly in the Problem: Problem-Level Signal and Pre-registered Negative Results in the AIMO Interpretability Challenge}
+
+\author{%
+  Neel Sirivara\\
+  University of Washington\\
+  \texttt{nsiriv@cs.washington.edu}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The AIMO Interpretability Challenge asks whether a reasoning model will keep solving an olympiad problem after the problem is reworded without changing its meaning, given only the problem and the model. On the released training labels, robustness varies mostly between problems. The problem alone explains \VarExplainedProblem\% of the variance of the largest drop in accuracy under perturbation. Once the problem is known, the model and its effort setting explain a further \CrTwoWayConfigPct\%. Half of the \VarNProblems{} training problems were measured for only one model setting, so these shares describe the released sample, not robustness in general. Our entry is a logistic classifier on character $n$-grams of the problem text, and it gives every model the same answer. Under cross-validation that holds out groups of near-identical problems, it reaches \LOneBal\% balanced accuracy, but this is the best of \PoolRTwoN{} candidates. When we repeat the choice of candidate inside each cross-validation fold, the estimate falls to \NestedLOneRTwoBal\%. With a larger pool of \PoolN{} candidates it falls to \NestedLOneBal\%. Both intervals include chance. We also tested the hidden states of one encoder shared by all models, a probe transferred from MATH, and the agreement of answers forced after at most 512 reasoning tokens. None of the three passed the decision rule that we had written down before seeing its result, so none showed a gain under those rules. On two small sets of labels, problems whose forced answers agreed more were less often robust, a reversal that we do not consider established. On the organisers' private validation sets our entry scores \LBMainCorrect/\LBMainN{} and \LBSmallCorrect/\LBSmallN. Both scores are consistent with these estimates and with chance.
+\end{abstract}
+
+\section{Introduction}
+
+Final-answer accuracy on competition mathematics does not show whether a model reasons or matches patterns. Perturbation benchmarks let researchers test the question \citep{mirzadeh2024gsmsymbolic,srivastava2024functional,huang2025mathperturb}. The organisers of the AIMO Interpretability Challenge \citep{stefanik2026aimo} turn it into a prediction task. An entry receives a model, its reasoning effort and an unperturbed problem. Before any perturbation is seen, it predicts whether the model's accuracy stays nearly unchanged under every type of perturbation (robust) or falls sharply under at least one type (non-robust). Section~\ref{sec:data} gives the thresholds. The organisers rank entries by accuracy on a held-out test set. The training set covers seven configurations, where a configuration is a model with a reasoning effort setting. They are four small models and \texttt{gpt-oss-120b} at three effort settings. The Main track uses all seven, and the Small Models track uses only the four small models.
+
+The released training labels vary mostly between problems. The training set has \NTrainRows{} rows on \VarNProblems{} problems, where a row is one configuration on one problem. Of these rows, \NTrainLabelled{} carry a label. Every row, labelled or not, has a worst-case drop, the largest loss of accuracy under any type of perturbation. When we predict each drop by the mean drop of its problem, we explain \VarExplainedProblem\% of the variance over the \CrTwoWayN{} rows. When we use the mean drop of each configuration instead, we explain \VarExplainedConfig\%. The data are sparse, because \RvVarNSingle{} of the \VarNProblems{} problems have a single row. We therefore also fitted both factors together, entering the problem first. The configuration then explains a further \CrTwoWayConfigPct\% of the variance (Appendix~\ref{app:data}). Single-row problems do not create the problem share. On the \RvVarMultiNProblems{} problems with two or more rows, the problem alone still explains \RvVarProbMulti\%. We claim this for the released sample only.
+
+Figure~\ref{fig:overview} in Appendix~\ref{app:method} summarises the entry. Section~\ref{sec:honest} shows that a model that reads only the problem text looks good until we account for how we chose it. Section~\ref{sec:negative} reports three signals beyond the problem text, none of which passed the rule that we had fixed before seeing its result. Section~\ref{sec:leaderboard} reports the validation and leaderboard results. In the terms of the challenge's call for reports, this is a negative-results report, within the limits stated for each test.
+
+We built the entry in four rounds during 21--26 October 2026, each ending with a decision about what to submit. Only the first two rounds changed the submitted predictor (Appendix~\ref{app:extra}). In Section~\ref{sec:honest} we use nested cross-validation, the standard correction for selection bias \citep{varma2006bias,cawley2010overfitting}. We read its intervals with the small-sample cautions of \citet{varoquaux2018cross}, and Appendix~\ref{sec:related} covers other related work.
+
+\section{Task, data and protocol}
+\label{sec:data}
+
+\paragraph{Data.} The organisers' training set (\texttt{train-main-v2}) is the only public source that uses the competition models and the official label rule. A row is robust if its worst-case drop is at most 0.10 and non-robust if the drop is at least 0.25. The \NTrainUnlabelled{} rows in between carry no label. Of the \NTrainLabelled{} labelled rows, \TrainPrevalence\% are robust. Because the classes are imbalanced, every classifier uses balanced class weights, and we report balanced accuracy next to accuracy. We add two auxiliary sources. The first holds frontier models on \NSfProblems{} AIMO~2025 problems. We label its rows with the training thresholds applied to the largest drop over all perturbation types. We drop its rows whose model never solved the original problem. The second holds \NMathRows{} MATH problems \citep{hendrycks2021math} labelled for the model \texttt{DeepSeek-R1-0528-Qwen3-8B}. The public validation sample has \NValEvalRows{} labelled rows from frontier models under a stricter label rule. We never fit on it. Our decision rules use accuracy on it as the second of two checks (see Terms). Appendix~\ref{app:data} documents every source.
+
+\paragraph{Terms.} We call the rows of \texttt{train-main-v2} the competition rows and the rows of the first auxiliary source the frontier rows. The judged model is the model whose robustness is predicted. Some training problems are numeric variants of others, so we group near-duplicate statements into \NTrainFamilies{} problem families. Every cross-validation on the competition rows holds out one problem family at a time, and each such split is a fold. A model's \emph{out-of-fold score} pools its predictions on every held-out family, each made by a model trained on the other families. We call these scores held-out-family accuracy and held-out-family balanced accuracy. \emph{Balanced accuracy} is the mean of the accuracy on robust rows and the accuracy on non-robust rows, so always predicting one class scores 50\%. \emph{AUROC} is the probability that a random robust row scores higher than a random non-robust row, so 50\% is chance. When we pick the best of many candidates by their out-of-fold scores, the winner's score is the \emph{selected score}, which is optimistic. To obtain the \emph{nested estimate}, we repeat the whole choice among candidates inside each fold, using only that fold's training families. The held-out family therefore never influences which candidate we choose. A \emph{decision rule} states in advance what result a candidate needs before we submit it. Our rules use two checks. The first is held-out-family balanced accuracy on the competition rows. The second is accuracy on the public validation sample, with one of its problem families held out at a time. We call a rule \emph{pre-registered} when we wrote it to a file before computing the result that it governs. We did not lodge these files with a third party, and Appendix~\ref{app:data} states every rule in full.
+
+\paragraph{Protocol.} We hold out whole families because \NTrainVariantSiblings{} of the \NTrainProblems{} training problems are numeric variants of another training problem. All cross-validation scores are out-of-fold scores on the \NEvalRows{} labelled rows. These rows cover \RvNTrainLabelledProblems{} problems in \NEvalFamilies{} families. Confidence intervals are 95\% percentile intervals from 2000 bootstrap resamples of families. A paired comparison resamples families in the same way and compares two sets of out-of-fold predictions on the same rows. We resample fixed out-of-fold predictions and do not rerun the selection. The intervals are therefore conditional on the fitted cross-validation procedure.
+
+\section{Method}
+\label{sec:method}
+
+The predictor receives the text $x$ of an unperturbed problem, a model name $m$ and an effort setting $e$. It returns one label, robust or non-robust. We write it as a logistic model with the score
+\begin{equation*}
+s(x, m, e) = w^\top z(x) + b + \delta_{(m,e)},
+\end{equation*}
+and it predicts robust when $s \ge 0$. The feature vector $z(x)$ is computed from the problem text alone. In the submitted model, $z(x)$ holds TF--IDF features of character $n$-grams of length 2 to 4. A TF--IDF feature grows with the count of an $n$-gram in the statement and shrinks with the number of statements that contain it. Before counting, we lower-case the statement, replace every digit by \texttt{0} and collapse white space. We build the vocabulary from the distinct training statements. It keeps the $n$-grams that occur in at least two of them, up to the 4000 that occur in the most statements. For an $n$-gram that occurs $c$ times in a statement and in $d$ of the $N$ training statements, the feature is $(1+\ln c)\,\bigl(\ln((1+N)/(1+d))+1\bigr)$. We scale each statement's vector to unit length. We then standardise each feature by its mean and standard deviation over the training rows. The vector $w$ holds one weight per feature, and $b$ is a single intercept. The offset $\delta_{(m,e)}$ is one extra intercept for each configuration. It would let the predictor call one configuration robust and another non-robust on the same problem. We fit $w$, $b$ and the offsets by $\ell_2$-regularised logistic regression with balanced class weights \citep{pedregosa2011scikit}. The threshold $0$ is the decision boundary of this balanced-weight model, and we never tune it to the training prevalence. The submitted archive also applies a batch clamp (Appendix~\ref{app:method}). The clamp needs at least \ClampMinBatch{} problems in one call, so it never acted on the private validation sets.
+
+We call the model without offsets the \emph{text model} and the model with fitted offsets the \emph{text model with per-configuration offsets}. The submitted model is the text model, so it gives every configuration the same answer on a problem. Its inverse regularisation strength is $C=30$. We chose it from three values by the rule of Section~\ref{sec:honest}, which picks the candidate with the highest held-out-family balanced accuracy. We fitted it on the competition rows and the frontier rows, aggregated to one row per configuration and problem, and we drop every unlabelled row. With the frontier rows in training, fitted offsets mostly absorb each configuration's share of robust rows and lower the held-out-family scores (Appendix~\ref{app:extra}).
+
+The \emph{hidden-state probe} replaces $z(x)$ with a hidden state of \texttt{Qwen/Qwen3.5-4B}. The encoder reads each problem once, without generating text, and we take one layer's state at the last prompt token or its mean over the problem's tokens. We use the same encoder for every judged model, so the probe never sees the internal states of the model whose robustness it predicts. Twelve \emph{logit statistics} from the same forward pass, such as the prompt's negative log-likelihood and the entropy of the next token, form a third feature set (Appendix~\ref{app:method}).
+
+The archive that we submitted, which we call the bundle, computes the text features and applies the threshold. It stores the vocabulary and the weights as plain JSON, needs no generation, runs on a CPU and takes \BundleMainKB{}\,KiB. If any step raises an error, the bundle falls back to each configuration's prior from the training labels.
+
+\section{Results}
+\label{sec:exp}
+
+\begin{table}[t]
+\centering\small
+\caption{Held-out-family scores on the \NEvalRows{} labelled training rows, in \%, with 95\% intervals. The MATH-trained probe sees no competition label. The reference row reads the other configurations' measured drops and cannot be submitted. Table~\ref{tab:mainfull} gives all intervals.}
+\label{tab:main}
+\begin{tabular}{lccc}
+\toprule
+Method & Accuracy & Balanced acc. & AUROC \\
+\midrule
+Always robust & \AlwaysTrueAcc & \AlwaysTrueBal & -- \\
+Text model, submitted (selected score) & \LOneAcc & \LOneBal{} \LOneBalCI & \LOneAuc \\
+\quad nested estimate, \PoolRTwoN{} candidates (round 2) & \NestedLOneRTwoAcc & \NestedLOneRTwoBal{} \NestedLOneRTwoBalCI & \NestedLOneRTwoAuc \\
+\quad nested estimate, \PoolN{} candidates (round 3) & \NestedLOneAcc & \NestedLOneBal{} \NestedLOneBalCI & \NestedLOneAuc \\
+Hidden-state probe, best of 68 (selected score) & \LTwoAcc & \LTwoBal{} \LTwoBalCI & \LTwoAuc \\
+\quad nested estimate & \NestedAcc & \NestedBal{} \NestedBalCI & \NestedAuc \\
+Logit statistics with hand features, best & \LThreeAcc & \LThreeBal{} \LThreeBalCI & \LThreeAuc \\
+MATH-trained DeepSeek probe, zero-shot & \TpDsTOneAcc & \TpDsTOneBal{} \TpDsTOneBalCI & \TpDsTOneAuc \\
+\midrule
+Reference: other configurations' drops & \OracleDropAcc & \OracleDropBal{} \OracleDropBalCI & \OracleDropAuc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The text model and the cost of choosing it}
+\label{sec:honest}
+
+The submitted text model looks strong until we account for how we chose it. Its selected balanced accuracy is \LOneBal\% (Table~\ref{tab:main}). This is the best score among \PoolRTwoN{} candidates, so it is optimistic. The nested estimate over the same pool is \NestedLOneRTwoBal\% \NestedLOneRTwoBalCI. In the third round we added \PoolNNew{} candidates with explicit length features. Over this pool of \PoolN{} candidates the nested estimate is \NestedLOneBal\% \NestedLOneBalCI. The paired difference between the two nested estimates is not significant (Appendix~\ref{app:round3}). Our estimate for unseen problem families is therefore \NestedLOneBal--\NestedLOneRTwoBal\% balanced accuracy, and both intervals reach chance. These estimates cover the choice inside each pool, but not our design of the pools. We designed both pools after seeing first results on the same rows, so the nested estimates are likely optimistic. Because the labels are imbalanced, no learned model beats always predicting robust on plain accuracy.
+
+\subsection{Further signals tested against rules fixed in advance}
+\label{sec:negative}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Candidates tested against decision rules (\%, 95\% intervals). We wrote the rule of rounds 1--2 on 21 October 2026, and the other rules were pre-registered in the sense of Section~\ref{sec:data}. Appendix~\ref{app:data} states every rule in full. E2 is the test on \RFourETwoN{} competition rows of the four small models (Section~\ref{sec:negative}).}
+\label{tab:gates}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+Round & Candidate & Rule fixed in advance & Result \\
+\midrule
+1--2 & Hidden-state probe as the first model & nested balanced accuracy above the text model's selected score & \NestedBal{} (nested) vs \LOneBal{} (selected): not met \\
+3 & Explicit length features (\PoolNNew{} candidates) & replace the submitted model only if not worse on both checks and better on one & same decision on all \RThreePwNRows{} rows: kept \\
+3 & MATH-trained DeepSeek probe, zero-shot & AUROC above the text model and above a length baseline, validation not worse & AUROC \TpDsTOneAuc{} vs \TpLOneTOneAuc: not met \\
+3 & Organisers' 14 uncertainty features & not submitted unless the transfer probe passes & AUROC \MacOrgLrAuc{} on MATH: not reproduced \\
+4 & Perturbation consistency added to the text model (E2) & paired difference in balanced accuracy, interval above zero & \RFourETwoCombMinusTextDBal{} \RFourETwoCombMinusTextDBalCI: not met \\
+after 4 & Text model with per-configuration offsets & not worse on both checks and better on one & \DSIncTrainBal{} $\to$ \DSCOneTrainBal{} on training: not met \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We tested three further signals, and one variant that can treat configurations differently, against decision rules (Table~\ref{tab:gates}). We saved our repository in snapshot commits. The first snapshot that contains the round-3 rules also contains results, so our history cannot show when the rules were written. When a candidate fails its rule, it has shown no gain under that rule. It does not follow that the signal cannot help.
+
+\paragraph{Hidden-state probe.} The best of 68 hidden-state probes reaches a selected balanced accuracy of \LTwoBal\%. When we repeat the choice of probe inside each fold, its nested estimate is \NestedBal\% \NestedBalCI. A fair comparison sets one nested estimate against another. The nested probe scores \CrNestHidBelowTextRTwo{} points below the nested text model over \PoolRTwoN{} candidates (paired interval \CrNestHidMinusTextRTwoDBalCI). It scores \CrNestHidBelowTextRThree{} points below the nested text model over \PoolN{} candidates (paired interval \CrNestHidMinusTextRThreeDBalCI). Our round-1 rule asked for a nested estimate above the text model's selected score of \LOneBal\%, and only such an estimate would have met it. With \NEvalFamilies{} families, a nested estimate somewhat above 50\% would also have been too uncertain to show transfer. We would want more problem families before claiming that any probe generalises. We read the estimate below 50\% as no evidence of transfer, not as a signal in the reversed direction \citep{varoquaux2018cross}. The twelve logit statistics carry no signal either (AUROC \LThreeAuc\% at best).
+
+\paragraph{Transfer from MATH.} We trained a probe on hidden states of \texttt{DeepSeek-R1-0528-Qwen3-8B}, using only that model's MATH labels. On the competition rows it reaches AUROC \TpDsTOneAuc\% \TpDsTOneAucCI, against \TpLOneTOneAuc\% for the text model, so it did not pass its rule. A length-only model trained in the same way scores AUROC \TpLenTokTOneAuc\% \TpLenTokTOneAucCI{} on the competition rows. On MATH, longer problems are more often robust. On the olympiad problems of the competition, the point estimate points the other way. The organisers' fourteen uncertainty features, computed with their code on answers that we generated, are at chance even on DeepSeek's MATH labels (AUROC \MacOrgLrAuc\%). We read this as a failed reproduction on our hardware (Appendix~\ref{app:round3}).
+
+\paragraph{Perturbation consistency.} In the fourth round, the judged model answered each problem and six variants, made by fixed rules, that should not change the correct answer. The variants cover four of the organisers' seven perturbation types. We cut the reasoning after at most 512 tokens and then forced an answer \citep{muennighoff2025s1}. Agreement is the share of variants whose forced answer equals the original's. We ran two pre-registered evaluations. E1 uses DeepSeek's MATH labels, and E2 uses the competition rows of the four small models, each with its own answers. On E1, problems with higher agreement were less often robust (AUROC \RFourEOneSOneAuc\%, interval \RFourEOneSOneAucCI). On E2 the AUROC was \RFourETwoSOneAuc\% \RFourETwoSOneAucCI. Both sets of labels are small, and we do not consider the reversal established. Without the accuracy on the unperturbed problem, we cannot tell whether agreement tracks robustness or difficulty. The pre-registered test added six consistency features to the text model on E2 and required a gain whose interval lay above zero. Balanced accuracy changed by \RFourETwoCombMinusTextDBal{} points \RFourETwoCombMinusTextDBalCI, so we did not submit it (Appendix~\ref{app:round4}). We did not test consistency after full reasoning.
+
+\paragraph{Per-configuration offsets.} The cheapest change that treats configurations differently adds per-configuration offsets to the submitted model. It lowered held-out-family balanced accuracy from \DSIncTrainBal\% to \DSCOneTrainBal\%, so it failed the rule of rounds 2 and 3 (Appendix~\ref{app:shift}). The training labels contain only \DSTrainMixed{} problem whose labels differ between configurations, so this check cannot show whether offsets help within a problem.
+
+\subsection{Validation and leaderboard results}
+\label{sec:leaderboard}
+\label{sec:val}
+\label{sec:shift}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Every evaluation stage, in \%. Validation sample: one sample family held out at a time. Private validation: the organisers' Codabench tasks with hidden labels and exact 95\% Clopper--Pearson intervals. $p$ is the probability that a chance-level predictor scores at least as well. Ranks and medians count every entry's best submission on the validation-phase board at the close of submissions (\LBSnapshot), with ties as a range. The competition ranking uses the test set. \RunIDNote}
+\label{tab:lb}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.4cm}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Stage & Data and run & Score [95\% interval] & Context \\
+\midrule
+Training & \NEvalRows{} labelled rows & nested bal.\ \NestedLOneBal--\NestedLOneRTwoBal & selected score \LOneBal{} \LOneBalCI{}, best of \PoolRTwoN \\
+Validation sample & public, \NValEvalRows{} rows & acc.\ \ValLOneOofAcc{} \ValLOneOofAccCI & always non-robust \ValAlwaysFalseAcc; AUROC \ValLOneOofAuc; used in the rules \\
+Private val., Main & run \MainRunID, \LBMainN{} cases & \LBMainCorrect/\LBMainN{} = \LBMainAcc{} \LBMainAccCI & $p$ = \LBMainPChance; rank \LBMainRankLo--\LBMainRankHi{} of \LBMainFieldN{}; median \CrMainMedianPct \\
+Private val., Small & run \SmallRunID, \LBSmallN{} cases & \LBSmallCorrect/\LBSmallN{} = \LBSmallAcc{} \LBSmallAccCI & $p$ = \LBSmallPChance; rank \LBSmallRankLo--\LBSmallRankHi{} of \LBSmallFieldN{}; median \CrSmallMedianPct \\
+Test & the same two runs & not yet available & scored by the organisers \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On the public validation sample, the text model's accuracy is \ValLOneOofAcc\%, and always predicting non-robust scores \ValAlwaysFalseAcc\% (Table~\ref{tab:lb}). That sample uses frontier models and a stricter public label rule, and its labels vary mostly within problems (Appendix~\ref{app:shift}). The organisers do not publish the exact label criterion of the private sets. We therefore do not know whether the test resembles the training labels or the public sample, and our held-out-family scores may not carry over.
+
+Each exact interval in Table~\ref{tab:lb} contains 50\% and our whole nested range, so these small sets cannot separate our estimate from chance. On the validation-phase board, both runs score below the median of all entries. On the Small board, \CrSmallNAtMin{} entries share the lowest score, and ours is one of them.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+On the released training labels, robustness varies mostly between problems, with a small configuration effect beside it. A text model that reads only the problem was the best predictor among those that we tested. Once we account for the choice among candidates, we estimate its balanced accuracy at \NestedLOneBal--\NestedLOneRTwoBal\%. We tested the hidden states of one shared encoder, one probe transferred from MATH and the agreement of answers forced after at most 512 reasoning tokens. Within those limits, none of them passed the rule that we fixed in advance. Our private validation scores are consistent with the nested estimates and with chance. Two questions need more labels than the released data hold. Are problems with higher agreement really less often robust? Can a predictor that treats configurations differently learn how they differ on the same problem?
+
+\section*{AI Use Statement}
+\addcontentsline{toc}{section}{AI Use Statement}
+
+In this work, we used generative AI (Claude Code, Anthropic) as an assistant for ideation, coding, analysis and writing. We did not use generative AI to create, label or alter data. We have reviewed all AI-assisted work and take full responsibility for the final content of this paper.
+
+\section*{Limitations}
+\addcontentsline{toc}{section}{Limitations}
+
+\paragraph{Evaluation sets.} Both private-validation runs returned a valid prediction for every case. The private validation sets have \LBMainN{} and \LBSmallN{} cases, and they cannot separate our estimate from chance (Section~\ref{sec:leaderboard}). The test results are not yet available. The organisers do not publish the label criterion of the private sets. We therefore cannot say whether the test resembles the training labels, where our offline estimate applies, or the public validation sample, where our model scores at chance.
+
+\paragraph{Sample size.} The training set has \NTrainProblems{} problems in \NTrainFamilies{} families, and the cross-validation rests on \NEvalFamilies{} of them. Every interval in this report is wide. These data do not settle the ranking between the text model and the hidden-state probe. The transfer test also has only \NEvalFamilies{} problem families on the competition side.
+
+\paragraph{Label definition.} The training labels are absolute accuracy drops, and the accuracy on the unperturbed problem is not published. A model that rarely solves a problem cannot lose much accuracy, so its row can be labelled robust. If such rows are in the data, the label mixes robustness with difficulty. The challenge paper describes dropping cases where the original model is not reliably correct \citep{stefanik2026aimo}, but we cannot check this for the released labels.
+
+\paragraph{Drift.} Text statistics such as length and LaTeX density may shift on new problems. The batch clamp cannot act when the predictor is called once per case, as on the private validation sets. On those sets nothing in the bundle corrects for such drift. The fallback only handles errors.
+
+\paragraph{Compute.} On our laptop we could afford only one forward pass of a 4-billion-parameter model per problem. We evaluated signals that need generated answers only on a second machine, off the submission path. There, the organisers' uncertainty features (third round) and perturbation consistency (fourth round) both failed on DeepSeek's MATH labels. Consistency also failed on the competition rows of the four small models. We did not reproduce the organisers' uncertainty baseline on the competition problems, and we tested no generation-based signal for \texttt{gpt-oss-120b}. We assessed the organisers' fitted uncertainty regressor for \texttt{DeepSeek-R1-0528-Qwen3-8B} as a per-model override and did not integrate it (Appendix~\ref{app:round3}). We computed the hidden states on a CPU in bfloat16, and a GPU would give slightly different values. This does not affect the bundle, which uses no hidden states.
+
+\paragraph{Validation sample.} On the public validation sample the submitted model does no better than the trivial baselines. Its labels come from frontier models under a stricter rule, mostly on problems that the training labels call robust. They also vary within problems (Appendix~\ref{app:shift}).
+
+\paragraph{Selection.} For the hidden-state probe, the nested analysis shows that the selected score of \LTwoBal\% does not carry over to new families. It does not rule out that some hidden-state probe would help with more problems. For the text model, the nested estimates cover the choice within the \PoolRTwoN- and \PoolN-candidate pools but not the design of the pools. We fixed the first pool after we had seen the results of 21 October 2026. We added the length candidates after the MATH length finding, but before we computed any of their scores on the competition rows. In the second round we replaced the earlier text model by the submitted one. The paired difference behind that choice has an interval that starts at zero (Appendix~\ref{app:extra}). The reversal of the length effect in the transfer test may come from the change of labels (one model on MATH, seven configurations on AIMO problems) as much as from the change of problems.
+
+\paragraph{The fourth round.} Its decisive test, E2, has \RFourETwoN{} rows in \RFourETwoNFam{} families. One registered row was lost. The interval of the tested difference (\RFourETwoCombMinusTextDBalCI{} points) admits a modest gain as well as a loss. ``Not submitted'' therefore means that no gain was shown, not that perturbation consistency cannot help. The rule-based perturbations cover four of the seven types. They leave out \texttt{domain} and the two \texttt{expert} types. On the MATH labels, the \texttt{domain} type alone makes \RFourMathDomainOnly{} of the \RFourMathNNonrobust{} non-robust problems non-robust (Appendix~\ref{app:round4}). Answers forced after at most 512 reasoning tokens may be little more than guesses on olympiad problems. Agreement among guesses can reflect a prior, or a memorised answer that survives renames, rather than robustness. We observed the reversed direction on two small sets of labels, and it is not established. Its explanations are descriptive and post hoc. The length account fits E1 and not E2. The account offered for E2 cannot be tested without the accuracy on the unperturbed problem. The per-model E2 numbers rest on \RFourETwoPmOlN{} to \RFourETwoPmQwN{} rows each.
+
+\paragraph{Pooling.} The submitted model has no per-configuration offsets, so every configuration gets the same answer on a problem. The two-way fit of Section~1 shows a small configuration effect in the training labels, which this model cannot represent. The model would also fail if a test model's fragility pattern differs from those of the training models. We did not test predictors that generate answers with each judged model, or that use labels which we would produce ourselves.
+
+\paragraph{Process.} We did not lodge the decision rules with a third party, and our repository history cannot date them (Section~\ref{sec:negative}). The same AI assistant helped prepare the decision rules and the analyses.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Model selection and item effects.} Cross-validating a model that was itself selected by cross-validation gives an optimistically biased estimate. Nesting the selection inside each outer fold gives an estimate close to the error on independent data \citep{varma2006bias}. The optimism grows with the variance of the selection criterion and can be as large as the differences between learning algorithms \citep{cawley2010overfitting}. Section~\ref{sec:honest} applies this correction to the text model and Section~\ref{sec:negative} to the hidden-state probe. The probe's estimate falls from \LTwoBal\% balanced accuracy for the best of 68 probes to \NestedBal\% once the choice is nested. Cross-validation error bars are large at small sample sizes, about $\pm$10\% at 100 samples, and fold-wise standard errors understate them \citep{varoquaux2018cross}. With \NEvalFamilies{} families the nested interval is \NestedBalCI{}, so an estimate below 50\% is within noise and does not show a signal in the reversed direction. Across more than one hundred Kaggle competitions, repeated evaluation against a public holdout produced little evidence of substantial overfitting \citep{roelofs2019meta}. The optimism here arises in a different regime, with one winner chosen from a large pool and scored on few independent units. That the problem explains most of the variance of robustness parallels the item effects of item response theory. tinyBenchmarks uses item response theory, among other tools, to estimate LLM accuracy on MMLU from 100 curated examples \citep{polo2024tinybenchmarks}. Predicting robustness from the problem text alone is also related to training language models to predict, from the question alone, whether they know the answer \citep{kadavath2022know}. Prompt length predicts robustness on MATH but reverses on olympiad problems. This is a shortcut in the sense of \citet{geirhos2020shortcut}, a decision rule that performs well on the data it was learned from and fails to transfer.
+
+\paragraph{Perturbation robustness in mathematical reasoning.} Template instantiations of grade-school problems show that changing numbers hurts every model and that a single irrelevant clause can cut accuracy by up to 65\% \citep{mirzadeh2024gsmsymbolic}; across eight perturbation types, critical-thinking and added-operation perturbations hurt most, distractor insertion also hurts, and paraphrases and numeric substitutions least \citep{li2024gsmplus}. Functional variants of MATH \citep{srivastava2024functional} and solution-path-changing perturbations of hard MATH problems \citep{huang2025mathperturb} expose large reasoning gaps, and counterfactual task variants suggest partly narrow, non-transferable procedures \citep{wu2024reasoning}. These works measure robustness; the AIMO challenge \citep{stefanik2026aimo} asks to \emph{predict} it per (model, problem) before any perturbation is seen, with organiser baselines from a last-token probe and a classifier on chain-of-thought confidence features.
+
+\paragraph{Predicting behaviour from the problem or the model state.} Linear probes on hidden states \citep{alain2016understanding,belinkov2022probing} and uncertainty profiles of generated traces \citep{grunefeld2026tracing} are the two standard white-box routes. Our hidden-state probe and the third-round transfer test probe hidden states. Our logit statistics are a generation-free analogue of uncertainty profiling, and the third round evaluates the organisers' trace-uncertainty features directly.
+
+\paragraph{Consistency as a label-free signal.} Self-consistency takes a majority vote over sampled reasoning paths \citep{wang2023selfconsistency}. Semantic entropy measures the spread of sampled answers over clusters of equivalent meaning and predicts question-answering correctness without labels \citep{kuhn2023semantic}. SAC3 adds semantically equivalent rephrasings of the \emph{question}, and checks across models, to self-consistency in order to detect hallucinations in factual question answering \citep{zhang2023sac3}. Our fourth round transfers the SAC3 idea to mathematics and to a different target. Instead of the correctness of one answer, we predict the robustness label of a (model, problem) pair. To obtain an answer from a thinking model within seconds, we use budget forcing \citep{muennighoff2025s1}. It ends the reasoning at a token budget by appending the end-of-thinking delimiter. That work reports no accuracy at budgets as short as ours, so it does not validate answers forced after short prefixes.
+
+\section{Data, label variants and protocol details}
+\label{app:data}
+
+This appendix completes Section~\ref{sec:data}.
+
+\paragraph{Sources.} We pool four public sources into one table of \NTotalRows{} rows, one per configuration and problem, over \NUniqueProblems{} unique problems. Of these problems, \NUniqueAimoProblems{} are AIMO-style. Table~\ref{tab:sources} lists the sources. The frontier sample comes as 558 rows, one per configuration, problem and perturbation type. We aggregate them to one row per configuration and problem. The worst-case drop of a row is the largest absolute loss of accuracy over its perturbation types. We drop frontier rows whose base accuracy, the accuracy on the original problem, is zero. The MATH table carries its own configuration indicator and serves as an out-of-domain auxiliary source. We never fit on the validation sample.
+
+\begin{table}[ht]
+\centering\small
+\caption{The four public sources. Labels count robust / non-robust rows. The frontier rows are counted after we drop rows with zero base accuracy, under each of the four label rules described below.}
+\label{tab:sources}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccl}
+\toprule
+Source & Rows & Configurations & Problems & Labels (robust / non-robust) \\
+\midrule
+\texttt{train-main-v2} (competition) & \NTrainRows & \NTrainConfigs & \NTrainProblems & \NTrainRobust{} / \NTrainNonRobust \\
+\texttt{aimo-interp-challenge-sample-full} (frontier) & \NSfRows & \NSfConfigs & \NSfProblems & max \NSfRobustMax/\NSfNonRobustMax; core \NSfRobustCore/\NSfNonRobustCore; strict \NSfRobustStrict/\NSfNonRobustStrict; mean \NSfRobustMean/\NSfNonRobustMean \\
+\texttt{val-sample} (public validation) & \NValRows & \NValConfigs & \NValProblems & \NValRobust{} / \NValNonRobust \\
+MATH table, \texttt{DeepSeek-R1-0528-Qwen3-8B} & \NMathRows & 1 & \NMathRows & \NMathRobust{} / \NMathNonRobust \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{What the frontier-model labels measure.} The frontier rows name seven perturbation types. Of its problems, \CrSfTrainOverlap{} also occur in \texttt{train-main-v2}. One model is present in both sources (\texttt{qwen3-8b:low} is \texttt{DeepSeek-R1-0528-Qwen3-8B}), and the training set labels it on \CrSfTrainOverlapDs{} of these problems. On both, the training label agrees with the maximum over the five ``core'' types (distract, domain, rename, rephrase, typos). It does not agree with the maximum over all types, which includes the two \texttt{expert\_*} types. On problem \texttt{a1d40b}, for instance, every core decay is zero and the training label is robust (worst-case drop 0.08), while \texttt{expert\_no\_solution} alone costs 0.9. The two values agree in label, not in size. Of the \RvNValRows{} labelled validation-sample rows, \RvNValNonRobust{} are non-robust, and many of them are single \texttt{expert\_*} rows with one harmful perturbation. Its robust rows require a decay of exactly zero over all 70--120 perturbations. The public sample therefore applies a different set of perturbations and a stricter rule than the competition training data. This is one reason to expect a model trained on the official labels to look poor on it. We keep four label rules for the frontier rows and test them in Appendix~\ref{app:extra}. The \emph{max} rule applies the training thresholds to the maximum over all types, and the submitted model uses it. The \emph{core} rule uses the core types only. The \emph{strict} rule applies the public rule to the all-type maximum. The \emph{mean} rule applies the training thresholds to the sample-weighted mean decay. Table~\ref{tab:sources} gives the counts.
+
+\paragraph{Problem families.} \NTrainVariantSiblings{} of the \NTrainProblems{} training problems are numeric variants of another training problem (same template, different constants). Treating them as independent would leak template identity across folds. We cluster problems whose texts, with digits removed, have a sequence-matching similarity ratio above 0.8 (Python's standard \texttt{difflib}) into \NTrainFamilies{} families (\NEvalFamilies{} of them contain labelled rows) and hold out whole families. Within-family pairs of variants have a mean absolute difference in per-problem mean drop of \FamilyPairAbsDiff{} versus \RandomPairAbsDiff{} for random pairs (\FamilyPairs{} pairs): the template alone does not determine fragility, so the numeric instantiation matters and problem-level pooling is not merely template memorisation.
+
+\paragraph{Evaluation protocol.} All reported cross-validation numbers are out-of-fold scores on the \NEvalRows{} labelled training rows (\NEvalFamilies{} families, every family held out once with all its configurations and all auxiliary rows that share a problem). Where a specification has a grid of inverse regularisation strengths $C$, we choose $C$ inside each fold by a 4-fold grouped split on AUROC. Pool candidates have a fixed $C$. Confidence intervals (CI) are 95\% percentile intervals from 2000 bootstrap resamples of families, with the seed 20261021. Paired comparisons resample families and recompute the difference of the two metrics on the same rows. All intervals resample fixed out-of-fold predictions and do not rerun any selection, so they are conditional on the fitted cross-validation procedure. Our paired model comparisons resample families and never treat rows as independent.
+
+\paragraph{Where the variance lies.} The variance shares of Section~1 use all \CrTwoWayN{} training rows, labelled or not, on \VarNProblems{} problems. Fitted alone, problem means explain \VarExplainedProblem\% of the variance (adjusted $R^2$ \VarAdjProblem\%). Configuration means explain \VarExplainedConfig\% (adjusted $R^2$ \VarAdjConfig\%). We also fitted an additive least-squares model with both factors, entering the problem first. Together the two factors explain \CrTwoWayFullPct\% of the variance. Adding the configuration to the problem explains a further \CrTwoWayConfigPct\%. An $F$ test that treats the \CrTwoWayN{} rows as independent gives $F(\CrTwoWayDfConfig, \CrTwoWayDfResid) = \CrTwoWayF$ and $p = \CrTwoWayP$. Rows of one problem family are not independent, so this $p$-value is only indicative. Adding the problem to the configuration explains a further \CrTwoWayProblemPct\%. The marginal configuration share is small because configurations are spread unevenly over problems. These fits describe the released, sparsely crossed sample only.
+
+\paragraph{The decision rules in full.} We state every rule here, so that none depends on a file. In rounds 1 and 2, the hidden-state probe would go first in the bundle only if its nested held-out-family balanced accuracy exceeded the text model's selected score. In round 2, the pool rule picks the candidate with the highest held-out-family balanced accuracy and breaks ties by AUROC. The pool winner replaces the submitted model only if it is not worse on either check of Section~\ref{sec:data} and strictly better on at least one. In the same round we chose a batch decision rule among those of Table~\ref{tab:rules}. Among the rules that are not worse than the submitted rule on validation-sample accuracy, we take the one with the highest held-out-family balanced accuracy, and ties keep the submitted rule. In round 3, the length candidates entered the same pool rule. The transfer probe would be submitted only if three conditions held. Its AUROC on the competition rows had to exceed the text model's. It also had to exceed a length-only model trained the same way, with a paired interval above zero. Its validation-sample accuracy could not fall below the text model's. The organisers' uncertainty features would be submitted only together with a transfer probe that passed. In round 4, the stacked model of Appendix~\ref{app:round4} would be submitted for the four small models only if its paired difference in balanced accuracy over the text model on E2 had an interval above zero. A second branch of that rule, a better score on the validation sample, could not be evaluated. After round 4, the text model with per-configuration offsets faced the round-2 replacement rule.
+
+\section{Method details}
+\label{app:method}
+
+This appendix completes Section~\ref{sec:method}. Figure~\ref{fig:overview} summarises the entry.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt, minimum height=9mm},
+  rej/.style={draw, dashed, rounded corners=2pt, align=center, inner sep=2pt, text width=30mm, minimum height=7mm, fill=gray!6},
+  arr/.style={-{Stealth[length=1.5mm]}, semithick}]
+\node[align=center, text width=17mm] (in) {problem $x$\\ (model $m$, effort $e$\\ \emph{not used})};
+\node[box, fill=blue!6, text width=27mm, right=of in] (tf) {\textbf{Character 2--4-grams}\\ \textbf{TF--IDF}\\ digits $\to$ \texttt{0}; $\le$4000 features};
+\node[box, fill=blue!6, text width=31mm, right=of tf] (lr) {\textbf{Logistic model}\\ balanced weights, $C=30$, no per-configuration offset};
+\node[box, fill=green!7, text width=24mm, right=of lr] (out) {\textbf{robust / non-robust}\\ same answer for every configuration};
+\draw[arr] (in) -- (tf);
+\draw[arr] (tf) -- (lr);
+\draw[arr] (lr) -- (out);
+\node[rej, below=6mm of in.south west, anchor=north west] (r1) {Hidden-state probe, best of 68 probes: \LTwoBal\% $\to$ nested: \NestedBal\%};
+\node[rej, right=2mm of r1] (r2) {Organisers' uncertainty features: chance on MATH (not reproduced)};
+\node[rej, right=2mm of r2] (r3) {Probe transferred from MATH: \mbox{AUROC} \TpDsTOneAuc\% vs \TpLOneTOneAuc\% (text)};
+\node[rej, right=2mm of r3] (r4) {Perturbation consistency:\\ \emph{reversed} sign};
+\node[font=\scriptsize\itshape, above=0.5mm of r2.north east, anchor=south] {not submitted (Table~\ref{tab:gates})};
+\end{tikzpicture}
+\caption{The submitted predictor (top) reads only the problem text and gives every configuration the same answer. Four dashed boxes show what we did not submit. Three of them failed a decision rule that we had fixed before their results. The fourth, the organisers' uncertainty features, did not reproduce on our hardware.}
+\label{fig:overview}
+\end{figure}
+
+\paragraph{Text model.} Section~\ref{sec:method} defines the TF--IDF features. Candidates use 4000 or 1000 of them, and we fit the vocabulary inside each fold. Some candidates add \NHandFeatures{} hand-crafted descriptors. These are log length, sentence and line counts, LaTeX density, number statistics (count, magnitude, share of digits), variable and point-label counts, answer-format cues (``remainder'', ``sum of all'', ``$m+n$'') and six topic keyword groups. A TF--IDF vector scaled to unit length carries little information about the absolute length of a problem. Length was also the strongest single predictor on the MATH labels (Appendix~\ref{app:round3}). In the third round we therefore added an explicit block of three length features, none of which needs a model. They are the logarithms of the character count, of the whitespace-token count and of a tokenizer proxy that counts one piece per letter run, per digit and per non-space symbol. The proxy tracks the \texttt{DeepSeek-R1-0528-Qwen3-8B} prompt-token count at Pearson \LenProxyDsPearsonLog{} on a log scale (\LenProxyDsN{} public problems). The nested selection of Section~\ref{sec:honest} and Appendix~\ref{app:extra} chooses the feature blocks, the auxiliary rows, the label rule and $C$. The submitted candidate uses TF--IDF with 4000 features, the competition and frontier rows, the max rule and $C=30$. At inference the fitted vocabulary, weights and standardisation constants are plain JSON read with numpy.
+
+\paragraph{Hidden-state probe.} Every problem is wrapped in \texttt{Qwen/Qwen3.5-4B}'s chat template as a user turn with the generation prompt appended and run once through the model, without generation, returning all hidden states. We cache, for all \EncLayers{} layers plus the embedding layer, the hidden state of the last prompt token (``last'') and the mean over the problem's own tokens (``mean''), each of dimension \EncHidden. The probe is the same logistic model on one layer's vector, with $C\in\{10^{-3},10^{-2},10^{-1}\}$. The encoder is fixed to Qwen3.5-4B for \emph{all} configurations. It is cached on the evaluation worker for both tracks and loads in seconds, and we expected the problem representation, not the judged model's, to carry most of the signal. Encoding the \EncNProblems{} unique public problems on an 8-core CPU in bfloat16 took \EncMeanSeconds{} s per problem (\EncTotalMinutes{} min in total). On a GPU each test problem would take well under a second.
+
+\paragraph{Logit statistics.} From the same forward pass we keep twelve scalars. Two are the prompt and problem token counts. Four describe the per-token negative log-likelihood (NLL) of the problem text under the model: its mean, standard deviation, maximum and 90th percentile. One is the mean prompt entropy. Three describe the next-token distribution at the position where generation would start, namely its entropy, the top-1 probability and the margin between the top two. The last two are the NLL over the first and the second half of the problem. These are the white-box signals that a model exposes about a problem without decoding.
+
+\paragraph{Decision rule and batch clamp.} The threshold is the balanced-prior point $s\ge0$. Our training prevalence is \TrainPrevalence\%, and the prevalence and score scale of new problems are unknown. The submitted bundle therefore also applies a batch clamp. If, within one call of the prediction function with at least \ClampMinBatch{} problems, the fraction predicted robust falls outside $[\ClampLo\%, \ClampHi\%]$, the threshold is replaced by the batch median. This hedge against score drift can only act on calls with at least \ClampMinBatch{} problems. The private validation sets call the predictor once per case, so there it never fires. Appendix~\ref{app:extra} compares it with tighter windows, an ``edge'' variant that moves the threshold to the violated window edge instead of the median, a pure rank rule (top half of every batch predicted robust) and a per-configuration quantile threshold, on both the training folds and the public validation sample.
+
+\paragraph{Inference pipeline and fallbacks.} The bundle's entry point reads a manifest that lists the submitted predictors in fallback order. The submitted manifest lists the text model only, followed by each configuration's prior from the training labels, because the hidden-state probe failed its rule (Section~\ref{sec:negative}). For each call the pipeline computes the first predictor's features and scores. Any exception, such as a missing artifact, a shape mismatch or a non-finite score, falls through to the next predictor and finally to the prior, so the bundle always returns valid labels. The hidden-state path lives in the same package and loads the encoder from the worker's local cache in bfloat16. It runs one forward pass per unique problem text, with a cache for the process, so a problem asked for several configurations is encoded once. We exercised this path end to end on a CPU (Appendix~\ref{app:extra}), and a one-line change to the manifest switches it on. The bundle uses no randomness: it samples nothing, generates nothing and reads fixed artifacts.
+
+\section{Text and hidden-state models: full results}
+\label{app:extra}
+
+This appendix completes Sections~\ref{sec:method}, \ref{sec:honest} and~\ref{sec:negative}. It gives the full comparison of the text model, the hidden-state probe and the logit statistics, the layer sweep, both nested selections, and the ablations behind the submitted text model.
+
+\begin{table}[t]
+\centering\small
+\caption{Full version of Table~\ref{tab:main}. Held-out-family scores on the \NEvalRows{} labelled training rows (\NEvalFamilies{} families), with 95\% family-bootstrap intervals in brackets. ``Robust'' is the fraction predicted robust (true prevalence \TrainPrevalence\%). The MATH-trained probe is fitted on MATH problems only and scored on the same rows without any competition label (Appendix~\ref{app:round3}). The reference row uses the \emph{other} configurations' measured drops on the same problem and cannot be submitted. The incumbent is the text model that we submitted after round 1.}
+\label{tab:mainfull}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}
+\toprule
+Method & Accuracy (\%) & Balanced acc.\ (\%) & AUROC (\%) & Robust (\%) \\
+\midrule
+Always robust & \AlwaysTrueAcc{} \AlwaysTrueAccCI & \AlwaysTrueBal & -- & \AlwaysTrueFracRobust \\
+Per-configuration prior & \ConfigPriorAcc{} \ConfigPriorAccCI & \ConfigPriorBal & \ConfigPriorAuc & \ConfigPriorFracRobust \\
+Text model, incumbent of 2026-10-21 (hand + TF--IDF) & \LOneLegacyAcc{} \LOneLegacyAccCI & \LOneLegacyBal{} \LOneLegacyBalCI & \LOneLegacyAuc{} \LOneLegacyAucCI & \LOneLegacyFracRobust \\
+Text model, submitted (TF--IDF, + frontier rows, $C{=}30$) & \LOneAcc{} \LOneAccCI & \LOneBal{} \LOneBalCI & \LOneAuc{} \LOneAucCI & \LOneFracRobust \\
+\quad nested estimate, \PoolRTwoN{} candidates & \NestedLOneRTwoAcc{} \NestedLOneRTwoAccCI & \NestedLOneRTwoBal{} \NestedLOneRTwoBalCI & \NestedLOneRTwoAuc{} \NestedLOneRTwoAucCI & \NestedLOneRTwoFracRobust \\
+\quad nested estimate, \PoolN{} candidates with length features & \NestedLOneAcc{} \NestedLOneAccCI & \NestedLOneBal{} \NestedLOneBalCI & \NestedLOneAuc{} \NestedLOneAucCI & \NestedLOneFracRobust \\
+Text model: length features only (3 columns), best &\LOneLenOnlyAcc{} \LOneLenOnlyAccCI & \LOneLenOnlyBal{} \LOneLenOnlyBalCI & \LOneLenOnlyAuc{} \LOneLenOnlyAucCI & \LOneLenOnlyFracRobust \\
+Hidden-state probe, best of sweep (layer \LTwoLayer, \LTwoPooling) &\LTwoAcc{} \LTwoAccCI & \LTwoBal{} \LTwoBalCI & \LTwoAuc{} \LTwoAucCI & \LTwoFracRobust \\
+Logit statistics with hand features, best &\LThreeAcc{} \LThreeAccCI & \LThreeBal{} \LThreeBalCI & \LThreeAuc{} \LThreeAucCI & \LThreeFracRobust \\
+MATH-trained DeepSeek probe (layer \TpDsLayer, mean), zero-shot &\TpDsTOneAcc{} \TpDsTOneAccCI & \TpDsTOneBal{} \TpDsTOneBalCI & \TpDsTOneAuc{} \TpDsTOneAucCI & \TpDsTOneFracRobust \\
+\midrule
+Reference: other configurations' drop & \OracleDropAcc{} \OracleDropAccCI & \OracleDropBal{} \OracleDropBalCI & \OracleDropAuc{} \OracleDropAucCI & \OracleDropFracRobust \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Main comparison.} Table~\ref{tab:mainfull} and Figure~\ref{fig:compare} summarise \NSpecs{} cross-validated specifications. The best model of each kind (text model, hidden-state probe, logit statistics) has a balanced-accuracy point estimate above chance. None beats the majority class on plain accuracy at the \TrainPrevalence\% training prevalence. The submitted text model reaches \LOneAcc\% accuracy and \LOneBal\% balanced accuracy, and the nested estimates of the procedure that selected it are \NestedLOneRTwoBal\% and \NestedLOneBal\% (below). The 2026-10-21 incumbent reaches \LOneLegacyAcc\% and \LOneLegacyBal\%, and the selected hidden-state probe \LTwoAcc\% and \LTwoBal\%. The paired difference between these two selected scores is \HidAnyVsLOneDAcc{} accuracy points \HidAnyVsLOneDAccCI{} and \HidAnyVsLOneDBal{} balanced-accuracy points \HidAnyVsLOneDBalCI. On \NEvalRows{} rows the two selected models are statistically indistinguishable. Against always-robust, the hidden-state probe changes accuracy by \HidAnyVsAlwaysDAcc{} points \HidAnyVsAlwaysDAccCI. It gains \HidAnyVsAlwaysDBal{} balanced-accuracy points \HidAnyVsAlwaysDBalCI, because it predicts the minority class more often. The reference row (\OracleDropAcc\% / \OracleDropBal\%) is not a ceiling. The best problem-only labelling of the multi-row problems is right on \DSTrainMultiProbOnly{} of their \DSTrainMultiRows{} rows (Table~\ref{tab:axes}). The submission decision rests on the nested estimate reported under the layer sweep, not on these best-of-sweep numbers.
+The organisers report \OrgProbeAcc\% for a last-token linear probe and \OrgUncAcc\% for an uncertainty-based baseline, both on \texttt{DeepSeek-R1-0528-Qwen3-8B} with 10-fold cross-validation on a different sample set \citep{stefanik2026aimo}. We quote these numbers for orientation only, since the data, the unit held out and the prevalence differ from ours. The design of their last-token probe corresponds to the last-token series of Figure~\ref{fig:sweep} that is trained on the competition rows alone, which we evaluated on our folds. Its balanced accuracy averages \SweepLastTrainMeanBalX\% over layers, with \SweepLastTrainMaxBal\% at the best layer. We did not run their uncertainty baseline on the competition problems, so this report has no like-for-like comparison with it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/layer_sweep.pdf}
+\caption{Layer sweep of the shared Qwen3.5-4B encoder. Held-out-family AUROC (left) and balanced accuracy (right) of a logistic probe on the last-prompt-token or mean-pooled hidden state of each layer, trained on the competition rows alone (solid) or with the auxiliary frontier-model and MATH rows (dotted). Dash-dotted line: the submitted text model.}
+\label{fig:sweep}
+\end{figure}
+
+\paragraph{Layer sweep.} Figure~\ref{fig:sweep} covers \NSweepLayers{} layers, two poolings and two training sets (68 probes). On the competition rows alone, last-token pooling beats mean pooling. Its mean AUROC over layers is \SweepLastTrainMeanAuc\%, against \SweepMeanTrainMeanAuc\% for mean pooling. Mean pooling becomes competitive only with the auxiliary rows (mean AUROC \SweepMeanTrainSfMathMeanAuc\%). Its peak is \SweepMeanTrainSfMathMaxAuc\% at layer \SweepMeanTrainSfMathArgmaxAucLayer, and there is no clean trend with depth. An arbitrary layer should therefore be expected to reach the mean of its series, a balanced accuracy of \SweepMeanBalMin--\SweepMeanBalMax\%. The maximum over 68 probes (\LTwoBal\%) is optimistic. In the nested sweep, an inner cross-validation over held-out families picks the probe in every outer fold. It gives \NestedBal\% balanced accuracy \NestedBalCI{} and \NestedAcc\% accuracy \NestedAccCI. Across the \NEvalFamilies{} folds it chose \NestedNChosen{} different probes. In \NestedSameFolds{} folds the inner choice matched the full sweep, and there the nested and single-probe decisions agree on \NestedSameAgree\% of rows. On the other \NestedOtherFolds{} folds the inner winner was right on \NestedOtherAccNested\% of rows. The best-of-sweep probe was right on \NestedOtherAccSingle\% of the same rows. Every multi-row family is all-or-nothing, so the effective sample size is the number of problems. Our round-1 rule (Appendix~\ref{app:data}) put the hidden-state probe first only if its nested balanced accuracy beat the text model's selected score (\LTwoDecisionEstimate\% vs \LOneBal\%). It did not, so the text model is submitted alone.
+
+\paragraph{Nested selection for the text model.} On 21 October 2026 we picked the text model as the best of 20 cross-validated specifications without nesting. We call that model the incumbent. In the second round we fixed a pool of \PoolRTwoN{} text candidates, all without per-configuration offsets. It crosses five feature sets, five training sets that cover the four label rules of Appendix~\ref{app:data}, and $C\in\{0.3, 3, 30\}$. The selection rule picks the highest held-out-family balanced accuracy and breaks ties by AUROC. We applied it inside every outer fold. The nested estimate is \NestedLOneRTwoBal\% balanced accuracy \NestedLOneRTwoBalCI{} and \NestedLOneRTwoAcc\% accuracy \NestedLOneRTwoAccCI, with AUROC \NestedLOneRTwoAuc\%. The best single candidate scores \NestedLOneRTwoPoolBest\% on the same folds. The winner's curse is therefore \NestedLOneRTwoOptimism{} points, far from the collapse of the hidden-state sweep. The inner selection concentrates on one corner of the pool, with \NestedLOneRTwoNChosen{} distinct winners over \NEvalFamilies{} folds. The folds disagree mainly on the label rule and the hand features, which Tables~\ref{tab:abl} and~\ref{tab:labels} show to be nearly interchangeable. On all families the procedure picks the TF--IDF candidate with 4000 features, frontier rows and $C=30$. It scores \LOneRTwoPwBal\% against the incumbent's \LOneRTwoIncBal\%, and the paired difference is \LOneRTwoSelPairedDBal{} points \LOneRTwoSelPairedDBalCI. Under the rule fixed before this round, this candidate replaced the incumbent and is the submitted model. Table~\ref{tab:pool} and Figure~\ref{fig:pool} summarise the pool. Only \PoolRTwoNAboveIncumbent{} of the \PoolRTwoN{} candidates beat the incumbent on the training folds. On the validation sample, \PoolRTwoNValAboveAlwaysFalse{} of them beat always-non-robust, and the two axes are unrelated.
+
+\paragraph{Public validation sample.} The \NValEvalRows{} labelled validation-sample rows use frontier models absent from training and a stricter public label rule. Of its problem families, \NValFamOverlap{} also occur in the training set. We therefore report three numbers for each model. The first comes from the model as submitted, trained on all training rows. The second comes from a model refitted without the families that overlap the validation sample (\ValLOneCleanNTrain{} rows), which also removes almost all frontier rows. The third holds out one validation family at a time, so that a model trained on all other families predicts each validation row. The text model scores \ValLOneLeakyAcc\% as submitted and \ValLOneCleanAcc\% \ValLOneCleanAccCI{} without the overlapping families. With one family held out it scores \ValLOneOofAcc\% \ValLOneOofAccCI, with AUROC \ValLOneOofAuc\%, and it predicts \ValLOneOofFracRobust\% of the rows robust. The unsubmitted hidden-state probe scores \ValLTwoLeakyAcc\% as submitted and \ValLTwoCleanAcc\% \ValLTwoCleanAccCI{} without the overlapping families. With one family held out it scores \ValLTwoOofAcc\%. Always-robust scores \ValAlwaysTrueAcc\% here, and always-non-robust \ValAlwaysFalseAcc\%. Without the overlapping families the text model approaches always-non-robust only because, without the frontier rows, it predicts almost everything non-robust. On this sample the submitted model ranks at chance or below. Appendix~\ref{app:data} gives one reason, a different set of perturbations and a stricter rule. Of the \NValProblems{} problems, \CrValTrainAllRobust{} are labelled robust for every competition configuration labelled on them in training. The label, pool and decision-rule experiments below show that no choice among the text models changes this. With \NValEvalRows{} rows these are checks of the submission format, not estimates of test accuracy.
+
+\paragraph{End-to-end local evaluation.} We re-implemented the organisers' ingestion and scoring programs and ran the submitted bundle through them. On the public validation sample it scores \LocalValAcc\% accuracy, with a prediction for every case and \LocalValInvalid{} invalid predictions. That sample is \ValAlwaysTrueAcc\% robust, and the bundle predicts \LocalValFracRobust\% robust. The batch clamp cannot correct this shift on batches of 3--5 problems. On the \LocalTrainNCases{} labelled training cases, grouped into their seven configuration batches, the bundle scores \LocalTrainAcc\%. This is an in-sample test of the batching path, and the clamp fired on \LocalTrainClamped{} batches. Two independent processes produced \LocalTrainDeterministic{} predictions, and a full run takes \LocalTrainWall{} s on the 8-core CPU. We also placed the unsubmitted hidden-state model first in a scratch manifest to exercise its path. On the validation sample it loads Qwen3.5-4B, encodes the 8 unique problems and returns valid predictions through the same code in \LocalValLtwoWall{} s on the CPU. It returned \LocalValLtwoInvalid{} invalid predictions and scored \LocalValLtwoAcc\%. The main-track archive is \BundleMainKB{}\,KiB (\BundleNFiles{} files, no model weights or data). The small-track archive adds only a one-line marker file.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/method_compare.pdf}
+\caption{Held-out-family accuracy (left) and balanced accuracy (right) with 95\% family-bootstrap intervals. Dotted line: chance for balanced accuracy.}
+\label{fig:compare}
+\end{figure}
+
+
+\paragraph{Ablations.} Table~\ref{tab:abl} isolates the design choices of the text model. The \NHandFeatures{} hand descriptors alone rank problems reasonably (AUROC \SpecLOneHandTrainAuc\%) but are poorly calibrated (balanced accuracy \SpecLOneHandTrainBal\%). Character $n$-grams carry most of the signal. Among the models trained on the competition rows alone, combining both gives the best AUROC (\SpecLOneHandTfidfTrainAuc\%). Per-configuration offsets have no measurable effect on the competition rows alone (\SpecLOneHandTrainBal\% to \SpecLOneHandTrainNointerceptsBal\% when they are dropped). They hurt once frontier rows with a different prevalence enter. At $C=30$ the offsets range over $\pm 2$--$5$ logits and encode each configuration's training prevalence. Dropping them raises the incumbent from \SpecLOneHandTfidfTrainSfFineBal\% to \SpecLOneHandTfidfTrainSfFineNointerceptsBal\% balanced accuracy. Without the frontier rows the model without offsets collapses (\SpecLOneHandTfidfTrainFineNointerceptsBal\%): the gain comes from forcing both populations onto one problem-level boundary. MATH rows destroy the hand-feature model (AUROC \SpecLOneHandTrainSfMathAuc\%) but leave TF--IDF intact (\SpecLOneTfidfTrainSfMathAuc\%), and ridge regression on the worst-case drop is worse than classification (\SpecLOneHandTrainRidgeBal\%). Figure~\ref{fig:ngrams} shows what the submitted model keys on. Its most negative weights are long digit runs and exponent patterns, so it predicts problems with large explicit constants or powers to be non-robust. We did not test whether such constants cause fragility. The positive side is less interpretable.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/tfidf_ngrams.pdf}
+\caption{The 14 most negative and 14 most positive character $n$-gram weights of the submitted text model (digits mapped to \texttt{0}, standardised features). Negative weights predict non-robust.}
+\label{fig:ngrams}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Ablations (held-out-family scores, \%). ``+sf'' adds the aggregated frontier-model rows, ``+math'' the out-of-domain MATH rows; ``no offsets'' drops the per-configuration offsets.}
+\label{tab:abl}
+\begin{tabular}{lccc}
+\toprule
+Specification & Accuracy & Balanced acc. & AUROC \\
+\midrule
+hand features, train only & \SpecLOneHandTrainAcc{} \SpecLOneHandTrainAccCI & \SpecLOneHandTrainBal & \SpecLOneHandTrainAuc \\
+\quad no offsets & \SpecLOneHandTrainNointerceptsAcc{} \SpecLOneHandTrainNointerceptsAccCI & \SpecLOneHandTrainNointerceptsBal & \SpecLOneHandTrainNointerceptsAuc \\
+\quad + sf & \SpecLOneHandTrainSfAcc{} \SpecLOneHandTrainSfAccCI & \SpecLOneHandTrainSfBal & \SpecLOneHandTrainSfAuc \\
+\quad + sf + math & \SpecLOneHandTrainSfMathAcc{} \SpecLOneHandTrainSfMathAccCI & \SpecLOneHandTrainSfMathBal & \SpecLOneHandTrainSfMathAuc \\
+TF--IDF, train only & \SpecLOneTfidfTrainAcc{} \SpecLOneTfidfTrainAccCI & \SpecLOneTfidfTrainBal & \SpecLOneTfidfTrainAuc \\
+hand + TF--IDF, train only & \SpecLOneHandTfidfTrainAcc{} \SpecLOneHandTfidfTrainAccCI & \SpecLOneHandTfidfTrainBal & \SpecLOneHandTfidfTrainAuc \\
+\quad + sf & \SpecLOneHandTfidfTrainSfAcc{} \SpecLOneHandTfidfTrainSfAccCI & \SpecLOneHandTfidfTrainSfBal & \SpecLOneHandTfidfTrainSfAuc \\
+\quad + sf + math & \SpecLOneHandTfidfTrainSfMathAcc{} \SpecLOneHandTfidfTrainSfMathAccCI & \SpecLOneHandTfidfTrainSfMathBal & \SpecLOneHandTfidfTrainSfMathAuc \\
+hand + TF--IDF, + sf, wide $C$ grid & \SpecLOneHandTfidfTrainSfFineAcc{} \SpecLOneHandTfidfTrainSfFineAccCI & \SpecLOneHandTfidfTrainSfFineBal & \SpecLOneHandTfidfTrainSfFineAuc \\
+\quad offsets scaled by 0.3 & \SpecLOneHandTfidfTrainSfFineScaleZeroThreeAcc{} \SpecLOneHandTfidfTrainSfFineScaleZeroThreeAccCI & \SpecLOneHandTfidfTrainSfFineScaleZeroThreeBal & \SpecLOneHandTfidfTrainSfFineScaleZeroThreeAuc \\
+\quad no offsets [2026-10-21 incumbent] & \SpecLOneHandTfidfTrainSfFineNointerceptsAcc{} \SpecLOneHandTfidfTrainSfFineNointerceptsAccCI & \SpecLOneHandTfidfTrainSfFineNointerceptsBal & \SpecLOneHandTfidfTrainSfFineNointerceptsAuc \\
+\quad no offsets, train only & \SpecLOneHandTfidfTrainFineNointerceptsAcc{} \SpecLOneHandTfidfTrainFineNointerceptsAccCI & \SpecLOneHandTfidfTrainFineNointerceptsBal & \SpecLOneHandTfidfTrainFineNointerceptsAuc \\
+hand features, ridge on the worst-case drop & \SpecLOneHandTrainRidgeAcc{} \SpecLOneHandTrainRidgeAccCI & \SpecLOneHandTrainRidgeBal & \SpecLOneHandTrainRidgeAuc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Label definition of the auxiliary rows.} Table~\ref{tab:labels} re-trains the incumbent specification with the four label definitions of Appendix~\ref{app:data} for the frontier-model rows and evaluates each twice. The first evaluation holds out training families on the \NEvalRows{} training rows. The second holds out one validation family at a time on the \NValEvalRows{} validation-sample rows, which are never trained on. Restricting the maximum to the core perturbation types matches the training file. It raises training balanced accuracy from \LabVarMaxBal\% to \LabVarCoreBal\% \LabVarCoreBalCI, at a slightly lower AUROC (\LabVarCoreAuc\% instead of \LabVarMaxAuc\%). The strict public rule gives \LabVarStrictBal\%, and the mean rule \LabVarMeanBal\%. None of the four rules moves the validation sample, where every accuracy stays below the \ValAlwaysFalseAcc\% of always-non-robust (Table~\ref{tab:labels}). The validation AUROCs are at or below chance. Making the training labels of the frontier rows match the public rule does not transfer to the public sample, which points at the problem set rather than at the label rule. Of its \NValProblems{} problems, \CrValTrainAllRobust{} are labelled robust for every competition configuration labelled on them in training.
+
+\begin{table}[t]
+\centering\small
+\caption{Label definition of the frontier-model auxiliary rows, incumbent specification (hand + TF--IDF, no offsets). Left: held-out training families. Right: held-out families of the validation sample (always-non-robust \ValAlwaysFalseAcc\%). 95\% family-bootstrap intervals.}
+\label{tab:labels}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{training rows (\%)} & \multicolumn{3}{c}{validation sample (\%)} \\
+Label rule & Accuracy & Balanced acc. & AUROC & Accuracy & Balanced acc. & AUROC \\
+\midrule
+max over all types (incumbent of 2026-10-21) & \LabVarMaxAcc & \LabVarMaxBal{} \LabVarMaxBalCI & \LabVarMaxAuc & \LabVarMaxValAcc{} \LabVarMaxValAccCI & \LabVarMaxValBal & \LabVarMaxValAuc \\
+max over core types & \LabVarCoreAcc & \LabVarCoreBal{} \LabVarCoreBalCI & \LabVarCoreAuc & \LabVarCoreValAcc{} \LabVarCoreValAccCI & \LabVarCoreValBal & \LabVarCoreValAuc \\
+strict public rule & \LabVarStrictAcc & \LabVarStrictBal{} \LabVarStrictBalCI & \LabVarStrictAuc & \LabVarStrictValAcc{} \LabVarStrictValAccCI & \LabVarStrictValBal & \LabVarStrictValAuc \\
+mean decay & \LabVarMeanAcc & \LabVarMeanBal{} \LabVarMeanBalCI & \LabVarMeanAuc & \LabVarMeanValAcc{} \LabVarMeanValAccCI & \LabVarMeanValBal & \LabVarMeanValAuc \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The text-model candidate pool.} Table~\ref{tab:pool} and Figure~\ref{fig:pool} accompany the nested selection above: the pool grouped by one factor at a time, and every candidate's training-fold score against its validation-sample score.
+\begin{table}[t]
+\centering\small
+\caption{The \PoolN-candidate text-model pool (the \PoolRTwoN{} of the second round plus the \PoolNNew{} length-feature candidates of the third round), grouped by one factor at a time. Columns: best and mean held-out-family balanced accuracy on the training rows, and mean held-out-family accuracy on the validation sample (always-non-robust \ValAlwaysFalseAcc\%). All in \%.}
+\label{tab:pool}
+\begin{tabular}{llccc}
+\toprule
+Factor & Value & Best bal.\ acc. & Mean bal.\ acc. & Mean val.\ acc. \\
+\midrule
+\multirow{8}{*}{features} & hand & \PoolFeatHandBestBal & \PoolFeatHandMeanBal & \PoolFeatHandMeanValAcc \\
+ & TF--IDF 1000 & \PoolFeatTfidfOneZeroZeroZeroBestBal & \PoolFeatTfidfOneZeroZeroZeroMeanBal & \PoolFeatTfidfOneZeroZeroZeroMeanValAcc \\
+ & TF--IDF 4000 & \PoolFeatTfidfFourZeroZeroZeroBestBal & \PoolFeatTfidfFourZeroZeroZeroMeanBal & \PoolFeatTfidfFourZeroZeroZeroMeanValAcc \\
+ & hand + TF--IDF 1000 & \PoolFeatHandTfidfOneZeroZeroZeroBestBal & \PoolFeatHandTfidfOneZeroZeroZeroMeanBal & \PoolFeatHandTfidfOneZeroZeroZeroMeanValAcc \\
+ & hand + TF--IDF 4000 & \PoolFeatHandTfidfFourZeroZeroZeroBestBal & \PoolFeatHandTfidfFourZeroZeroZeroMeanBal & \PoolFeatHandTfidfFourZeroZeroZeroMeanValAcc \\
+ & length (third round) & \PoolFeatLenBestBal & \PoolFeatLenMeanBal & \PoolFeatLenMeanValAcc \\
+ & length + TF--IDF 1000 & \PoolFeatLenTfidfOneZeroZeroZeroBestBal & \PoolFeatLenTfidfOneZeroZeroZeroMeanBal & \PoolFeatLenTfidfOneZeroZeroZeroMeanValAcc \\
+ & length + TF--IDF 4000 & \PoolFeatLenTfidfFourZeroZeroZeroBestBal & \PoolFeatLenTfidfFourZeroZeroZeroMeanBal & \PoolFeatLenTfidfFourZeroZeroZeroMeanValAcc \\
+\midrule
+\multirow{5}{*}{training rows} & competition only & \PoolAuxTrainBestBal & \PoolAuxTrainMeanBal & \PoolAuxTrainMeanValAcc \\
+ & + frontier, max label & \PoolAuxTrainSfMaxBestBal & \PoolAuxTrainSfMaxMeanBal & \PoolAuxTrainSfMaxMeanValAcc \\
+ & + frontier, core label & \PoolAuxTrainSfCoreBestBal & \PoolAuxTrainSfCoreMeanBal & \PoolAuxTrainSfCoreMeanValAcc \\
+ & + frontier, strict label & \PoolAuxTrainSfStrictBestBal & \PoolAuxTrainSfStrictMeanBal & \PoolAuxTrainSfStrictMeanValAcc \\
+ & + frontier, mean label & \PoolAuxTrainSfMeanBestBal & \PoolAuxTrainSfMeanMeanBal & \PoolAuxTrainSfMeanMeanValAcc \\
+\midrule
+\multirow{3}{*}{$C$} & 0.3 & \PoolCZeropThreeBestBal & \PoolCZeropThreeMeanBal & \PoolCZeropThreeMeanValAcc \\
+ & 3 & \PoolCThreepZeroBestBal & \PoolCThreepZeroMeanBal & \PoolCThreepZeroMeanValAcc \\
+ & 30 & \PoolCThreeZeropZeroBestBal & \PoolCThreeZeropZeroMeanBal & \PoolCThreeZeropZeroMeanValAcc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/l1_pool.pdf}
+\caption{The \PoolN{} text-model candidates: held-out-family balanced accuracy on the training rows against held-out-family accuracy on the validation sample. Colour: training rows and label rule. Marker: feature set (black outline: the \PoolNNew{} length-feature candidates of the third round). Large circle: the submitted model. Dashed and dash-dotted lines: nested estimates over the \PoolRTwoN{} and \PoolN{} candidates. Dotted line: always-non-robust on the validation sample.}
+\label{fig:pool}
+\end{figure}
+
+\paragraph{Decision rules.} Table~\ref{tab:rules} applies seven batch decision rules to the submitted candidate's out-of-fold scores, batched by configuration on the training folds (\RuleNTrainBatches{} batches) and by model on the validation sample (\RuleNValBatches{} batches, with the batch-size guard lowered to 1). The submitted candidate already predicts \RulePlainTrainRobust\% robust out of fold, so the clamp never fires on the training folds. On the validation sample it changes the threshold in \RuleClampMedianTwoZeroEightZeroValChanged{} of the batches and lifts accuracy from \RulePlainValAcc\% to \RuleClampMedianTwoZeroEightZeroValAcc\%. The pure rank rule costs \RuleRankFiveZeroDTrainBal{} balanced-accuracy points on the training folds \RuleRankFiveZeroDTrainBalCI. Under the rule fixed before the comparison, the submitted rule (clamp to the median outside [20, 80]) stays.
+
+\begin{table}[t]
+\centering\small
+\caption{Batch decision rules on the submitted candidate's out-of-fold scores (\%). Train: 80 rows in \RuleNTrainBatches{} configuration batches. Val: 24 rows in \RuleNValBatches{} model batches. ``Robust'' is the fraction predicted robust. $\Delta$: paired difference to the submitted rule with 95\% family-bootstrap interval.}
+\label{tab:rules}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+Rule & Train acc. & Train bal.\ acc. & $\Delta$ bal.\ acc.\ [CI] & Train robust & Val acc. & Val robust \\
+\midrule
+plain threshold $s\ge0$ & \RulePlainTrainAcc & \RulePlainTrainBal & \RulePlainDTrainBal{} \RulePlainDTrainBalCI & \RulePlainTrainRobust & \RulePlainValAcc & \RulePlainValRobust \\
+clamp to median outside [20, 80] (submitted) & \RuleClampMedianTwoZeroEightZeroTrainAcc & \RuleClampMedianTwoZeroEightZeroTrainBal & -- & \RuleClampMedianTwoZeroEightZeroTrainRobust & \RuleClampMedianTwoZeroEightZeroValAcc & \RuleClampMedianTwoZeroEightZeroValRobust \\
+clamp to median outside [30, 70] & \RuleClampMedianThreeZeroSevenZeroTrainAcc & \RuleClampMedianThreeZeroSevenZeroTrainBal & \RuleClampMedianThreeZeroSevenZeroDTrainBal{} \RuleClampMedianThreeZeroSevenZeroDTrainBalCI & \RuleClampMedianThreeZeroSevenZeroTrainRobust & \RuleClampMedianThreeZeroSevenZeroValAcc & \RuleClampMedianThreeZeroSevenZeroValRobust \\
+clamp to edge outside [20, 80] & \RuleClampEdgeTwoZeroEightZeroTrainAcc & \RuleClampEdgeTwoZeroEightZeroTrainBal & \RuleClampEdgeTwoZeroEightZeroDTrainBal{} \RuleClampEdgeTwoZeroEightZeroDTrainBalCI & \RuleClampEdgeTwoZeroEightZeroTrainRobust & \RuleClampEdgeTwoZeroEightZeroValAcc & \RuleClampEdgeTwoZeroEightZeroValRobust \\
+clamp to edge outside [30, 70] & \RuleClampEdgeThreeZeroSevenZeroTrainAcc & \RuleClampEdgeThreeZeroSevenZeroTrainBal & \RuleClampEdgeThreeZeroSevenZeroDTrainBal{} \RuleClampEdgeThreeZeroSevenZeroDTrainBalCI & \RuleClampEdgeThreeZeroSevenZeroTrainRobust & \RuleClampEdgeThreeZeroSevenZeroValAcc & \RuleClampEdgeThreeZeroSevenZeroValRobust \\
+clamp to edge outside [40, 60] & \RuleClampEdgeFourZeroSixZeroTrainAcc & \RuleClampEdgeFourZeroSixZeroTrainBal & \RuleClampEdgeFourZeroSixZeroDTrainBal{} \RuleClampEdgeFourZeroSixZeroDTrainBalCI & \RuleClampEdgeFourZeroSixZeroTrainRobust & \RuleClampEdgeFourZeroSixZeroValAcc & \RuleClampEdgeFourZeroSixZeroValRobust \\
+rank: top 50\% of each batch & \RuleRankFiveZeroTrainAcc & \RuleRankFiveZeroTrainBal & \RuleRankFiveZeroDTrainBal{} \RuleRankFiveZeroDTrainBalCI & \RuleRankFiveZeroTrainRobust & \RuleRankFiveZeroValAcc & \RuleRankFiveZeroValRobust \\
+per-configuration median of training scores & \RuleQuantileFiveZeroTrainTrainAcc & \RuleQuantileFiveZeroTrainTrainBal & \RuleQuantileFiveZeroTrainDTrainBal{} \RuleQuantileFiveZeroTrainDTrainBalCI & \RuleQuantileFiveZeroTrainTrainRobust & \RuleQuantileFiveZeroTrainValAcc & \RuleQuantileFiveZeroTrainValRobust \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Hidden-state ablations and white-box effect.} Table~\ref{tab:hid} varies the selected probe (mean pooling, layer \LTwoLayer, auxiliary rows). The twelve logit statistics carry no usable signal (AUROC \SpecLThreeWbTrainSfMathAuc\%) and do not help when appended to the hidden state (\SpecLThreeHiddenWbMeanLOneTwoTrainSfMathBal\% vs \SpecLTwoHiddenMeanLOneTwoTrainSfMathBal\% balanced accuracy). The best-of-sweep hidden state differs from the text model by \HidAnyVsLOneDAcc{} accuracy points, with an interval that includes zero. After nested selection it is far below the text model, so we claim no white-box effect. The finer $C$ grid alone moves balanced accuracy to \SpecLTwoHiddenMeanLOneTwoTrainSfMathFinegridBal\%, which is the selection noise that the nested estimate accounts for. Ridge regression on the worst-case drop gives the highest AUROC in Table~\ref{tab:hid} (\SpecLTwoHiddenMeanLOneTwoTrainSfMathRidgeAuc\%) but a poorly placed threshold. The probe may thus hold graded information about fragility that a single cut-off does not use.
+
+\begin{table}[t]
+\centering\small
+\caption{Hidden-state and white-box ablations at the selected layer (held-out-family scores, \%). ``wb'' denotes the twelve generation-free logit statistics. ``Fine grid'' extends the $C$ grid to $10^{-4}$. ``sf only'' drops the MATH rows. ``No offsets'' drops the per-configuration offsets. PCA is principal component analysis.}
+\label{tab:hid}
+\begin{tabular}{lccc}
+\toprule
+Specification & Accuracy & Balanced acc. & AUROC \\
+\midrule
+hidden (mean, layer \LTwoLayer), +sf+math [selected] & \SpecLTwoHiddenMeanLOneTwoTrainSfMathAcc{} \SpecLTwoHiddenMeanLOneTwoTrainSfMathAccCI & \SpecLTwoHiddenMeanLOneTwoTrainSfMathBal & \SpecLTwoHiddenMeanLOneTwoTrainSfMathAuc \\
+\quad fine $C$ grid & \SpecLTwoHiddenMeanLOneTwoTrainSfMathFinegridAcc{} \SpecLTwoHiddenMeanLOneTwoTrainSfMathFinegridAccCI & \SpecLTwoHiddenMeanLOneTwoTrainSfMathFinegridBal & \SpecLTwoHiddenMeanLOneTwoTrainSfMathFinegridAuc \\
+\quad no offsets & \SpecLTwoHiddenMeanLOneTwoTrainSfMathNointerceptsAcc{} \SpecLTwoHiddenMeanLOneTwoTrainSfMathNointerceptsAccCI & \SpecLTwoHiddenMeanLOneTwoTrainSfMathNointerceptsBal & \SpecLTwoHiddenMeanLOneTwoTrainSfMathNointerceptsAuc \\
+\quad PCA to 16 dims & \SpecLTwoHiddenMeanLOneTwoTrainSfMathPcaOneSixAcc{} \SpecLTwoHiddenMeanLOneTwoTrainSfMathPcaOneSixAccCI & \SpecLTwoHiddenMeanLOneTwoTrainSfMathPcaOneSixBal & \SpecLTwoHiddenMeanLOneTwoTrainSfMathPcaOneSixAuc \\
+\quad ridge on the worst-case drop & \SpecLTwoHiddenMeanLOneTwoTrainSfMathRidgeAcc{} \SpecLTwoHiddenMeanLOneTwoTrainSfMathRidgeAccCI & \SpecLTwoHiddenMeanLOneTwoTrainSfMathRidgeBal & \SpecLTwoHiddenMeanLOneTwoTrainSfMathRidgeAuc \\
+\quad sf only & \SpecLTwoHiddenMeanLOneTwoTrainSfAcc{} \SpecLTwoHiddenMeanLOneTwoTrainSfAccCI & \SpecLTwoHiddenMeanLOneTwoTrainSfBal & \SpecLTwoHiddenMeanLOneTwoTrainSfAuc \\
+\quad + hand features & \SpecLTwoHiddenHandMeanLOneTwoTrainSfMathAcc{} \SpecLTwoHiddenHandMeanLOneTwoTrainSfMathAccCI & \SpecLTwoHiddenHandMeanLOneTwoTrainSfMathBal & \SpecLTwoHiddenHandMeanLOneTwoTrainSfMathAuc \\
+\quad + wb & \SpecLThreeHiddenWbMeanLOneTwoTrainSfMathAcc{} \SpecLThreeHiddenWbMeanLOneTwoTrainSfMathAccCI & \SpecLThreeHiddenWbMeanLOneTwoTrainSfMathBal & \SpecLThreeHiddenWbMeanLOneTwoTrainSfMathAuc \\
+\quad + wb + hand & \SpecLThreeHiddenWbHandMeanLOneTwoTrainSfMathAcc{} \SpecLThreeHiddenWbHandMeanLOneTwoTrainSfMathAccCI & \SpecLThreeHiddenWbHandMeanLOneTwoTrainSfMathBal & \SpecLThreeHiddenWbHandMeanLOneTwoTrainSfMathAuc \\
+wb only (logit statistics) & \SpecLThreeWbTrainSfMathAcc{} \SpecLThreeWbTrainSfMathAccCI & \SpecLThreeWbTrainSfMathBal & \SpecLThreeWbTrainSfMathAuc \\
+wb + hand & \SpecLThreeWbHandTrainSfMathAcc{} \SpecLThreeWbHandTrainSfMathAccCI & \SpecLThreeWbHandTrainSfMathBal & \SpecLThreeWbHandTrainSfMathAuc \\
+nested layer selection (procedure estimate) & \NestedAcc{} \NestedAccCI & \NestedBal & \NestedAuc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Batch clamp.} On the training folds, batched by configuration into \ClampLOneNBatches{} batches, the clamp never fires. It therefore leaves both the text model and the hidden-state probe unchanged (Table~\ref{tab:rules} has the alternatives).
+
+\section{Prompt length and transfer from MATH}
+\label{app:round3}
+\label{sec:round3}
+
+We pre-registered the third round before computing any of its results. This section summarises it and then gives the full analyses. Its input was an overnight run on a second machine (Appendix~\ref{app:repro}) that produced hidden states of all four small-track checkpoints for the \NUniqueProblems{} public problems and the organisers' generation features. On the \TpNMath{} MATH problems labelled for \texttt{DeepSeek-R1-0528-Qwen3-8B}, prompt length alone predicts robustness about as well as anything else. Holding out one problem at a time, it reaches AUROC \MacPromptOnlyAuc\% \MacPromptOnlyAucCI, because longer MATH problems are more often robust. Three results followed. (i) An explicit block of three length features (\PoolNNew{} new text-model candidates) leaves the submission unchanged. The new pool winner takes the same decision as the submitted model on all \RThreePwNRows{} training rows. The nested estimate of the enlarged pool is \NestedLOneBal\% balanced accuracy \NestedLOneBalCI, and its paired difference to the smaller pool's estimate is \RThreeNestedDBal{} points \RThreeNestedDBalCI, which is not significant. (ii) A DeepSeek hidden-state probe trained on the MATH labels only and scored zero-shot on the competition rows reaches AUROC \TpDsTOneAuc\% \TpDsTOneAucCI, against \TpLOneTOneAuc\% for the submitted text model, and fails its pre-registered rule (Figure~\ref{fig:transfer}). The length baseline matters more. A length-only model trained the same way scores AUROC \TpLenTokTOneAuc\% \TpLenTokTOneAucCI{} on the competition rows. The point estimate reverses, and the interval reaches chance only at its upper end. Part of the probe's MATH signal is therefore a length shortcut specific to MATH. (iii) The organisers' fourteen uncertainty features are at chance even on DeepSeek's MATH labels (AUROC \MacOrgLrAuc\% \MacOrgLrAucCI). Cheap statistics of the generated answers do not beat prompt length. On AIMO problems the reasoning models almost never finish within the generation cap. Nothing in the bundle changed.
+
+\paragraph{Prompt length as an explicit feature.} The \PoolNNew{} new candidates put the three length features of Appendix~\ref{app:method} alone or in front of TF--IDF, with the second-round training sets, label rules and $C$ grid. The model-free piece count tracks DeepSeek's prompt-token count closely (Pearson \LenProxyDsPearsonLog{} on log scale), so the bundle needs no tokenizer. The best length-only candidate reaches \LOneLenOnlyBal\% balanced accuracy (CI \LOneLenOnlyBalCI), \LenOnlyVsRTwoDBal{} points against the submitted model. Length-only candidates are the only group that reaches the always-non-robust accuracy on the validation sample (\LOneLenOnlyValAcc\%; \NValEvalRows{} rows, so no claim of significance). In front of TF--IDF the length features are nearly inert. The pool winner takes the same decision as the incumbent on all \RThreePwNRows{} training rows and tops the pool only through the AUROC tie-break. Under the rule, the incumbent therefore stays.
+
+\paragraph{Nested estimate of the enlarged pool.} Repeating the nested selection over all \PoolN{} candidates (the inner tables of the \PoolRTwoN{} old candidates are reused; two of them recomputed in the first fold match exactly) gives \NestedLOneBal\% balanced accuracy (CI \NestedLOneBalCI), \NestedLOneAcc\% accuracy (CI \NestedLOneAccCI) and AUROC \NestedLOneAuc\% (CI \NestedLOneAucCI), against \NestedLOneRTwoBal\% for the \PoolRTwoN-candidate procedure. The inner rule picks a length candidate in \NestedLOneLenFolds{} of the \NEvalFamilies{} folds, yet the held-out predictions change in only \RThreeNestedFamsChanged{} families (\RThreeNestedRowsDiffer{} rows): the paired difference is \RThreeNestedDBal{} balanced-accuracy points \RThreeNestedDBalCI{} and \RThreeNestedDAuc{} AUROC points \RThreeNestedDAucCI. The drop is not significant, but its direction is the expected one. Candidates that tie on the training folds give the inner rule more ways to fit noise without any upside on the held-out family. Our range for the text model is therefore \NestedLOneBal--\NestedLOneRTwoBal\% balanced accuracy on unseen problem families, with intervals that reach chance. The submitted candidate alone scores \LOneBal\%, which is \NestedLOneOptimism{} points above the larger pool's nested estimate (computed from unrounded values).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/transfer_probe.pdf}
+\caption{Transfer from MATH to AIMO problems (pre-registered). Probes on mean-pooled hidden states and length-only baselines are trained on the \TpNMath{} MATH problems only. They are scored on the \TpNTOneRows{} labelled competition rows (left) and the \TpNTTwoRows{} labelled validation-sample rows (right). The text model's row is its in-domain out-of-fold score. AUROC with 95\% family-bootstrap intervals. Dotted line: chance.}
+\label{fig:transfer}
+\end{figure}
+
+\paragraph{Transfer of a MATH-trained hidden-state probe.} On the second machine we found that a probe on mean-pooled DeepSeek hidden states predicts DeepSeek's MATH labels well. With the layer chosen inside each fold and one problem held out at a time, it reaches AUROC \MacHidNestedAuc\% \MacHidNestedAucCI. It also tracks prompt length (Spearman \MacLcSpearman{} with log length). Only a handful of DeepSeek rows among the competition problems carry labels, so that analysis could not test transfer. We trained the same probe on the MATH problems only. It standardises the hidden state, reduces it by principal component analysis (PCA) to \TpDsPcaK{} dimensions and fits $\ell_2$ logistic regression with $C=0.1$ and balanced weights. We chose the layer by MATH AUROC with one problem held out at a time, which picked hidden-state index \TpDsLayer{} (\TpDsMathLopoAuc\%) without any competition label. We then scored every competition row zero-shot (Figure~\ref{fig:transfer}). On the \TpNTOneRows{} labelled training rows the probe reaches AUROC \TpDsTOneAuc\% \TpDsTOneAucCI{} and balanced accuracy \TpDsTOneBal\%. The submitted text model's out-of-fold AUROC on the same rows is \TpLOneTOneAuc\%, and the paired difference is \TpDsDAucVsLOne{} points \TpDsDAucVsLOneCI. The pre-registered rule had three parts. (i) The probe needed a higher AUROC than the text model, and it did not reach it. (ii) It needed a higher AUROC than a length-only model trained the same way, with a paired interval above zero. This part was met (\TpDsDAucVsLen{} points, interval \TpDsDAucVsLenCI). (iii) Its validation accuracy could not fall below the text model's, and this part was also met (\TpDsTTwoAcc\% vs \TpLOneTTwoAcc\%). Because (i) failed, we submitted no hidden-state model. One forward pass per problem would have cost only about \TpWorkerEstimate{}\,s on the evaluation worker. With Qwen3.5-4B as the encoder for the same labels, the probe reaches AUROC \TpQwTOneAuc\% (layer \TpQwLayer, MATH \TpQwMathLopoAuc\%), also below the text model.
+
+The length baseline matters more. Trained on MATH, where longer problems are more often robust (leave-one-problem-out AUROC \TpLenTokMathLopoAuc\%), it scores AUROC \TpLenTokTOneAuc\% on the competition rows (CI \TpLenTokTOneAucCI; the model-free proxy gives \TpLenProxyTOneAuc\%): the point estimate reverses, and the interval reaches chance only at its upper end. Among olympiad problems a long statement does not mark an easy, robustly solved problem. It may even mark a fragile one. Part of the probe's MATH signal is this length shortcut, and the probe's correlation with log prompt length falls from Spearman \TpDsSpearmanLenAll{} over all \NUniqueProblems{} public problems to \TpDsSpearmanLenAimo{} on the AIMO-style ones. What transfers is the part of the representation that is not length, and on these rows it is weaker than the in-domain text model. The large probe-minus-length margin in criterion (ii) is mostly the length baseline being worse than chance, not the probe being good.
+
+\paragraph{Generation features.} On the second machine we also generated up to \MacMaxNewTokens{} tokens per problem with the four small-track models (\MacGenTokensM{} million tokens in total) and computed the organisers' 14 uncertainty-profiling features with their own code. On the \MacNMathGenWithFeatures{} DeepSeek MATH problems with features these are at chance (leave-one-problem-out AUROC \MacOrgLrAuc\%, CI \MacOrgLrAucCI; random forest \MacOrgRfAuc\%). The organisers' fitted DeepSeek regressor, applied to our features, reaches a balanced accuracy of \MacArtBal\% (CI \MacArtBalCI) and calls \MacArtFracRobust\% of the problems robust. It is thus below chance on inputs computed on different hardware. Cheap trace statistics (generated length, cap hit, a closed reasoning block, a boxed answer, self-correction counts) do better (AUROC \MacCheapSixAuc\% without and \MacCheapSevenAuc\% with prompt length) but not better than prompt length alone (\MacPromptOnlyAuc\%). On AIMO problems the reasoning models almost never finish within the cap. DeepSeek hit it on \MacDsAimoHitCap{} of \MacDsNAimo{} problems. Qwen3.5-4B hit it on \MacQwAimoHitCap{} and Skywork on \MacSkAimoHitCap{} of the same problems. The answer-related statistics are therefore nearly constant there. The organisers' feature code failed deterministically on \MacFailedProblems{} MATH problem. Generation features showed no gain over prompt length on MATH and no evidence on AIMO problems. Their generation budget would take a large share of the 3,600\,s limit, and they depend on batch composition and hardware. As pre-registered, they stayed out.
+
+\section{Perturbation consistency at test time}
+\label{app:round4}
+\label{sec:round4}
+
+Every signal so far describes the problem, or the model's state before it answers. The label, however, is behavioural: a row is non-robust when the model's accuracy drops on perturbed versions of the problem. The fourth round therefore measures behaviour directly and without ground truth, in the spirit of consistency-based uncertainty and question-perturbation cross-checks (Appendix~\ref{sec:related}): run the judged model on the original problem and on rule-generated, answer-preserving perturbations, and measure how much its answer moves. We pre-registered the protocol, the features, the scores eligible for submission and the decision rule before comparing any feature with a label. A deviation log records the implementation fixes made before any label was looked at and the loss of one competition row (see the deviations below).
+
+\paragraph{Protocol.} A generator written with the Python standard library produces six variants of each problem: a rename, two irrelevant sentences containing a number, adjacent-letter typos, a phrase-template rephrase and a formatting change (details below). This covers four of the organisers' seven perturbation types. The \texttt{domain} type and the two \texttt{expert} types need a generator model. Distractors get two variants because an irrelevant clause is a cheap perturbation that hurts small models badly \citep{mirzadeh2024gsmsymbolic,li2024gsmplus}. The thinking models do not finish olympiad problems within thousands of tokens (Appendix~\ref{app:round3}), so we use budget forcing \citep{muennighoff2025s1}. The judged model reasons greedily for at most 512 tokens. At $b\in\{0,128,512\}$ we cut the reasoning, or stop earlier at the model's own end-of-thinking tag. We then append ``end-of-thinking, The final answer is \verb|$\boxed{|'' and decode the forced answer greedily. At $b=0$ the model answers without reasoning. Per checkpoint we keep the share of variants whose normalised answer equals the original's (\emph{agreement}), the majority share, the mean log-probability of the original's answer in its own context, and the mean change of that log-probability when the same answer is scored, teacher-forced, in each variant's context ($\Delta\log p$).
+
+\paragraph{Pre-registered scores and decision rule.} S1 is the agreement at $b=512$, unfitted. CONS is a balanced $\ell_2$ logistic regression ($C=0.1$) on six features (agreement at the three checkpoints; majority share, log-probability and $\Delta\log p$ at $b=512$); CONS-0 uses the $b=0$ features only. COMBINED stacks the submitted text model's logit with the six CONS features in the same estimator. Inside every outer fold, the text logits of its training rows come from an inner cross-validation loop (nested). Two evaluations were fixed. E1 uses \texttt{DeepSeek-R1-0528-Qwen3-8B} on the \RFourEOneN{} MATH problems of the organisers' baseline table (\RFourEOneNRobust{} robust), holding out one problem at a time with a bootstrap over problems. It compares against prompt length (the three length features of Appendix~\ref{app:method}) and against the submitted text specification refitted on the MATH folds. E2 uses the \RFourETwoPreregRows{} labelled small-model competition rows, each row's features computed with its own model, holding out one family at a time with a bootstrap over families. COMBINED would be submitted for the four small models (\texttt{gpt-oss-120b} keeps the text model) only if, on E2, its balanced accuracy beat the submitted text model with a paired family-bootstrap interval excluding zero. The second branch of the earlier rule (better on the validation sample) cannot be evaluated, because the validation sample has one labelled small-model row; E1 does not enter the rule.
+
+\begin{table}[t]
+\centering
+\caption{Fourth round (pre-registered): perturbation consistency under budget forcing, AUROC and balanced accuracy in \%. E1 and E2 are defined in the text. E1 intervals are bootstrap intervals over problems, and E2 intervals are over families. In E2 the text model is the submitted model's out-of-fold prediction. Agreement rows are unfitted (robust if agreement $\ge 0.5$). CONS-MATH is CONS fitted on E1 and applied to E2 without any competition label. Bottom: paired differences in points. ``80 rows'' keeps \texttt{gpt-oss-120b} and the row without features on the text score in both arms, as the bundle would. Bold: the quantity that the decision rule tests.}
+\label{tab:r4}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{E1: DeepSeek, MATH} & \multicolumn{2}{c}{E2: four small models, competition rows} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Score & AUROC & Balanced acc. & AUROC & Balanced acc. \\
+\midrule
+Prompt length (3 columns) & \RFourEOneLenAuc{} {\scriptsize\RFourEOneLenAucCI} & \RFourEOneLenBal{} {\scriptsize\RFourEOneLenBalCI} & -- & -- \\
+Text model & \RFourEOneTextAuc{} {\scriptsize\RFourEOneTextAucCI} & \RFourEOneTextBal{} {\scriptsize\RFourEOneTextBalCI} & \RFourETwoTextAuc{} {\scriptsize\RFourETwoTextAucCI} & \RFourETwoTextBal{} {\scriptsize\RFourETwoTextBalCI} \\
+S1: agreement at $b=512$ & \RFourEOneSOneAuc{} {\scriptsize\RFourEOneSOneAucCI} & \RFourEOneSOneBal{} {\scriptsize\RFourEOneSOneBalCI} & \RFourETwoSOneAuc{} {\scriptsize\RFourETwoSOneAucCI} & \RFourETwoSOneBal{} {\scriptsize\RFourETwoSOneBalCI} \\
+\quad agreement at $b=128$ & \RFourEOneSOneMidAuc{} {\scriptsize\RFourEOneSOneMidAucCI} & \RFourEOneSOneMidBal{} {\scriptsize\RFourEOneSOneMidBalCI} & \RFourETwoSOneMidAuc{} {\scriptsize\RFourETwoSOneMidAucCI} & \RFourETwoSOneMidBal{} {\scriptsize\RFourETwoSOneMidBalCI} \\
+\quad agreement at $b=0$ & \RFourEOneSOneZeroAuc{} {\scriptsize\RFourEOneSOneZeroAucCI} & \RFourEOneSOneZeroBal{} {\scriptsize\RFourEOneSOneZeroBalCI} & \RFourETwoSOneZeroAuc{} {\scriptsize\RFourETwoSOneZeroAucCI} & \RFourETwoSOneZeroBal{} {\scriptsize\RFourETwoSOneZeroBalCI} \\
+CONS (6 features) & \RFourEOneConsAuc{} {\scriptsize\RFourEOneConsAucCI} & \RFourEOneConsBal{} {\scriptsize\RFourEOneConsBalCI} & \RFourETwoConsAuc{} {\scriptsize\RFourETwoConsAucCI} & \RFourETwoConsBal{} {\scriptsize\RFourETwoConsBalCI} \\
+CONS-0 (zero reasoning) & \RFourEOneConsZeroAuc{} {\scriptsize\RFourEOneConsZeroAucCI} & \RFourEOneConsZeroBal{} {\scriptsize\RFourEOneConsZeroBalCI} & \RFourETwoConsZeroAuc{} {\scriptsize\RFourETwoConsZeroAucCI} & \RFourETwoConsZeroBal{} {\scriptsize\RFourETwoConsZeroBalCI} \\
+CONS-MATH (zero-shot) & -- & -- & \RFourETwoConsMathAuc{} {\scriptsize\RFourETwoConsMathAucCI} & \RFourETwoConsMathBal{} {\scriptsize\RFourETwoConsMathBalCI} \\
+COMBINED (text + CONS, nested) & \RFourEOneCombAuc{} {\scriptsize\RFourEOneCombAucCI} & \RFourEOneCombBal{} {\scriptsize\RFourEOneCombBalCI} & \RFourETwoCombAuc{} {\scriptsize\RFourETwoCombAucCI} & \RFourETwoCombBal{} {\scriptsize\RFourETwoCombBalCI} \\
+\midrule
+Paired difference & $\Delta$AUROC & $\Delta$bal.\ acc. & $\Delta$AUROC & $\Delta$bal.\ acc. \\
+\midrule
+CONS $-$ prompt length & \RFourEOneConsMinusLenDAuc{} {\scriptsize\RFourEOneConsMinusLenDAucCI} & \RFourEOneConsMinusLenDBal{} {\scriptsize\RFourEOneConsMinusLenDBalCI} & -- & -- \\
+CONS-0 $-$ prompt length & \RFourEOneConsZeroMinusLenDAuc{} {\scriptsize\RFourEOneConsZeroMinusLenDAucCI} & \RFourEOneConsZeroMinusLenDBal{} {\scriptsize\RFourEOneConsZeroMinusLenDBalCI} & -- & -- \\
+CONS $-$ text model & \RFourEOneConsMinusTextDAuc{} {\scriptsize\RFourEOneConsMinusTextDAucCI} & \RFourEOneConsMinusTextDBal{} {\scriptsize\RFourEOneConsMinusTextDBalCI} & \RFourETwoConsMinusTextDAuc{} {\scriptsize\RFourETwoConsMinusTextDAucCI} & \RFourETwoConsMinusTextDBal{} {\scriptsize\RFourETwoConsMinusTextDBalCI} \\
+CONS-MATH $-$ text model & -- & -- & \RFourETwoConsMathMinusTextDAuc{} {\scriptsize\RFourETwoConsMathMinusTextDAucCI} & \RFourETwoConsMathMinusTextDBal{} {\scriptsize\RFourETwoConsMathMinusTextDBalCI} \\
+COMBINED $-$ text model & \RFourEOneCombMinusTextDAuc{} {\scriptsize\RFourEOneCombMinusTextDAucCI} & \RFourEOneCombMinusTextDBal{} {\scriptsize\RFourEOneCombMinusTextDBalCI} & \RFourETwoCombMinusTextDAuc{} {\scriptsize\RFourETwoCombMinusTextDAucCI} & \textbf{\RFourETwoCombMinusTextDBal}{} {\scriptsize\RFourETwoCombMinusTextDBalCI} \\
+\quad 80 rows & -- & -- & \RFourEightyCombMinusTextDAuc{} {\scriptsize\RFourEightyCombMinusTextDAucCI} & \RFourEightyCombMinusTextDBal{} {\scriptsize\RFourEightyCombMinusTextDBalCI} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{E1: negative, in the reversed direction.} Table~\ref{tab:r4} shows no signal in the pre-registered direction. Agreement at $b=512$ has AUROC \RFourEOneSOneAuc\% with an interval that excludes chance (\RFourEOneSOneAucCI). Problems on which DeepSeek gives the \emph{same} forced answer under every perturbation are \emph{less} often robust. The fitted CONS model is at chance (AUROC \RFourEOneConsAuc\%, interval \RFourEOneConsAucCI) and ranks worse than prompt length (paired difference \RFourEOneConsMinusLenDAuc{} AUROC points, interval \RFourEOneConsMinusLenDAucCI). Against the text model refitted on MATH, the difference is \RFourEOneConsMinusTextDAuc{} points with an interval that includes zero (\RFourEOneConsMinusTextDAucCI). The zero-reasoning score CONS-0 is the least bad consistency score but has no significant signal either (AUROC \RFourEOneConsZeroAuc\%, interval \RFourEOneConsZeroAucCI). It also ranks worse than prompt length (\RFourEOneConsZeroMinusLenDAuc{} points, interval \RFourEOneConsZeroMinusLenDAucCI). Stacking the features onto the text model lowers its AUROC (COMBINED minus text \RFourEOneCombMinusTextDAuc{} points, interval \RFourEOneCombMinusTextDAucCI). The balanced-accuracy difference, \RFourEOneCombMinusTextDBal{} points (interval \RFourEOneCombMinusTextDBalCI), is not significant.
+
+\paragraph{Why: problem length and label composition (descriptive, post hoc).} Two analyses that we ran after the E1 result was known are consistent with it. Neither was pre-registered. First, the forced answer is more stable and more confident on short problems (Spearman with log length: agreement at $b=512$ \RFourEOneSpCFiveOneTwoAgree, answer log-probability \RFourEOneSpCFiveOneTwoLpOrig), and short MATH problems are almost all non-robust (\RFourMathShortNonrobust{} of the \RFourMathShortN{} problems in the shortest length tertile). Within the middle and long tertiles agreement is at chance (AUROC \RFourEOneTertMidAucAgree\% and \RFourEOneTertLongAucAgree\%); the shortest tertile contains only \RFourEOneTertShortNRobust{} robust problem, so its AUROC is uninformative. Second, the MATH labels are driven by a perturbation type that we cannot generate. Of the \RFourMathNNonrobust{} non-robust problems, \RFourMathGeDomain{} have a \texttt{domain} drop of at least 0.25. Of those, \RFourMathDomainOnly{} are non-robust \emph{only} through \texttt{domain}. The rename, rephrase and typo types never cost more than \RFourMathMaxSmallDrop{} points on average in any length tertile (from the organisers' per-type MATH table). On the shortest problems the \texttt{domain} rewrite costs \RFourMathShortDomainDrop{} points on average. Our perturbations probe the types under which DeepSeek's MATH accuracy barely moves, so on this label source consistency mostly tracks how short a problem is, and on MATH the short problems are the ones whose \texttt{domain} rewrite breaks the model.
+
+\paragraph{E2: the decisive test fails.} E2 was evaluated on \RFourETwoN{} of the \RFourETwoPreregRows{} pre-registered rows. The second machine rebooted while the last model, \texttt{Olmo-3-7B-Think}, was generating, after \RFourETwoGenOlRecords{} of its \RFourETwoGenOlProblems{} problems; a later restart of the remaining unit was stopped for memory safety before it wrote a record, which leaves \RFourETwoNMissing{} labelled row without features (deviation 4 below). The evaluation code is unchanged and uses the rows that have features (\RFourETwoRowsQw{} \texttt{Qwen3.5-4B}, \RFourETwoRowsSk{} \texttt{Skywork-OR1-Math-7B}, \RFourETwoRowsOl{} \texttt{Olmo-3-7B-Think} and \RFourETwoRowsDs{} \texttt{DeepSeek-R1-0528-Qwen3-8B} rows). On these rows the submitted text model reaches AUROC \RFourETwoTextAuc\% \RFourETwoTextAucCI{} and balanced accuracy \RFourETwoTextBal\% \RFourETwoTextBalCI. COMBINED reaches \RFourETwoCombAuc\% \RFourETwoCombAucCI{} and \RFourETwoCombBal\% \RFourETwoCombBalCI. The paired balanced-accuracy difference that the rule tests is \RFourETwoCombMinusTextDBal{} points \RFourETwoCombMinusTextDBalCI. The interval includes zero and the point estimate is negative. Over all \NEvalRows{} rows, with \texttt{gpt-oss-120b} and the row without features on the text score in both arms, the difference is \RFourEightyCombMinusTextDBal{} points \RFourEightyCombMinusTextDBalCI. On their own, the consistency features do not reach the text model either. CONS has AUROC \RFourETwoConsAuc\% \RFourETwoConsAucCI{} and a paired balanced-accuracy difference of \RFourETwoConsMinusTextDBal{} points \RFourETwoConsMinusTextDBalCI. CONS-0 has AUROC \RFourETwoConsZeroAuc\% \RFourETwoConsZeroAucCI.
+
+\paragraph{E2: the reversal appears again.} Agreement goes with robustness in the reversed direction again, with AUROC \RFourETwoSOneAuc\% at $b=512$ \RFourETwoSOneAucCI{} and \RFourETwoSOneMidAuc\% at $b=128$ \RFourETwoSOneMidAucCI. Both intervals lie below chance. The same holds within each of the \RFourPhNModels{} models (AUROC \RFourPhModelAgreeMin--\RFourPhModelAgreeMax\%, descriptive). In post-hoc analyses, length does not account for the reversal here. Agreement rises with log problem length (Spearman \RFourETwoSpCFiveOneTwoAgree) and with the measured worst-case drop (Spearman \RFourPhAgreeDropSp). CONS fitted on DeepSeek's MATH labels ranks the competition rows in the right direction without seeing their labels (AUROC \RFourETwoConsMathAuc\%, interval \RFourETwoConsMathAucCI). It is not better than the text model (\RFourETwoConsMathMinusTextDBal{} points, interval \RFourETwoConsMathMinusTextDBalCI). We have no tested explanation. One reading, which these data cannot test without base accuracies, is that forced answers agree when a model has a stable answer for a problem, and a model that rarely solves a problem cannot lose much accuracy under perturbation, so its row is labelled robust.
+
+\paragraph{Decision.} The operative branch of the pre-registered rule fails and the second branch cannot be evaluated, so we did not submit COMBINED. Both archives are byte-identical to the previous rounds (SHA-256 prefixes \texttt{\RFourBundleShaMain} for the main track and \texttt{\RFourBundleShaSmall} for the small track). A sign-flipped agreement score would be chosen on the same rows that revealed the reversal, and the fitted scores, which can learn either sign, do not beat the text model; the rule admits only the pre-registered scores, so we submitted nothing else either. A test-time stage that would run the protocol on the evaluation worker was implemented behind a hard time guard and contract-tested, but it is in neither archive.
+
+\paragraph{Perturbations.} The generator is seeded by the problem text and uses only the standard library. The rename changes person names; otherwise one free lower-case math variable that never occurs inside a letter run (the answer is mapped back before answers are compared); otherwise one everyday noun; otherwise one upper-case math letter. The two distractors are irrelevant sentences containing a number, one prepended and one placed before the last sentence outside quoted speech. The typos swap adjacent letters in one to four words of at least five letters outside math mode and never touch, or produce, a number word. The rephrase applies one phrase template per text segment (e.g.\ ``Find'' $\leftrightarrow$ ``Determine''; otherwise a neutral lead-in), and the formatting change replaces inline math delimiters and adds a header. A variant identical to the original is dropped from the features, because greedy decoding would agree with the original trivially: renames are no-ops on \RFourNoopRenameMath\% of the \RFourNProblemsMath{} MATH problems and on \RFourNoopRenameAimo\% of the \RFourNProblemsAimo{} competition problems. Typos are no-ops on \RFourNoopTyposMath\% and \RFourNoopTyposAimo\% of them. The other types always change the text.
+
+\paragraph{Generation and features.} The judged model runs in bfloat16 with greedy decoding under the organisers' user-only chat template, with the thinking block opened explicitly where the template does not, and the organisers' tokenizer loader. At each checkpoint up to 24 answer tokens are decoded and the answer is the text up to the matching closing brace. The original's forced answer is also scored, teacher-forced, in every variant's context. Nine statistics are kept per checkpoint (agreement, pairwise agreement, majority share, log-probability and first-token entropy and probability of the original's answer, $\Delta\log p$, and the shares of variants that finished or closed their reasoning); the pre-registered scores use the six listed above.
+
+\paragraph{Deviations from the pre-registration.} The deviation log records six deviations, each made before any feature of the affected experiment was compared with a label. (1) The teacher-forced continuation is the answer content only, because closing tokens tokenise differently per model. (2) Four generator bugs that could change a variant's answer were fixed and the run restarted; the MATH records kept from the first launch are byte-identical under the fixed generator. (3) A swap that produces a number word is skipped (no problem affected). (4) E2 has \RFourETwoN{} instead of \RFourETwoPreregRows{} rows: the second machine rebooted during the \texttt{Olmo-3-7B-Think} job, and a restart was stopped for memory safety before it wrote anything, so one labelled row has no features and keeps the text score in both arms. (5) The optional run of every small model on all competition problems was not made. (6) E2 was evaluated from the original records, on the same machine and with the same code as E1.
+
+\paragraph{E2 by model (descriptive).} Table~\ref{tab:e2model} breaks E2 down by model. Within one model the problem families are few, so these numbers carry no intervals and support no per-model claim. The panel diagnostic for \texttt{gpt-oss-120b} (mean agreement of the small models on the same problem; never eligible for submission) has AUROC \RFourPanelAuc\% at $b=512$ and \RFourPanelAucZero\% at $b=0$ on \RFourPanelN{} rows, from the small models' own problems only (deviation 5).
+
+\begin{table}[h]
+\centering\small
+\caption{E2 by model: AUROC (\%) of the submitted text model, the pre-registered COMBINED and CONS scores, and unfitted agreement at $b=512$ (higher = robust).}
+\label{tab:e2model}
+\begin{tabular}{lccccc}
+\toprule
+Model & Rows & Text & COMBINED & CONS & Agreement \\
+\midrule
+\texttt{Qwen3.5-4B} & \RFourETwoPmQwN & \RFourETwoPmQwTextAuc & \RFourETwoPmQwCombAuc & \RFourETwoPmQwConsAuc & \RFourETwoPmQwSOneAuc \\
+\texttt{Skywork-OR1-Math-7B} & \RFourETwoPmSkN & \RFourETwoPmSkTextAuc & \RFourETwoPmSkCombAuc & \RFourETwoPmSkConsAuc & \RFourETwoPmSkSOneAuc \\
+\texttt{Olmo-3-7B-Think} & \RFourETwoPmOlN & \RFourETwoPmOlTextAuc & \RFourETwoPmOlCombAuc & \RFourETwoPmOlConsAuc & \RFourETwoPmOlSOneAuc \\
+\texttt{DeepSeek-R1-0528-Qwen3-8B} & \RFourETwoPmDsN & \RFourETwoPmDsTextAuc & \RFourETwoPmDsCombAuc & \RFourETwoPmDsConsAuc & \RFourETwoPmDsSOneAuc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Where the label variation lies, and the offset check}
+\label{app:shift}
+
+This appendix completes Sections~\ref{sec:negative} and~\ref{sec:leaderboard}. Nothing in it changed the submission.
+
+\paragraph{Problem-only and model-only ceilings.} For a set of labelled rows, the ceiling of an input is the accuracy of the best predictor that sees only that input. It is the sum, over the groups that the input defines, of each group's majority-label count. Table~\ref{tab:axes} applies this to the two public label sets. The training labels sit almost entirely on the problem axis. On the \DSTrainMulti{} training problems with two or more labelled rows, each problem's majority label is right on \DSTrainMultiProbOnly{} of their \DSTrainMultiRows{} rows. The best model-only predictor on the training labels scores the majority-class accuracy. The public validation sample sits mostly on the model axis, and all of its \DSValMixed{} problems with more than one labelled row have mixed labels. Our offline estimate therefore mainly reflects how well a model ranks problems.
+
+\begin{table}[ht]
+\centering\small
+\caption{Where the label variation lies in the two public label sets. Problem-only and model-only ceilings: accuracy (count and \%) of the best predictor that sees only the problem (each problem's majority label) or only the configuration (each configuration's majority label). Mixed: problems with at least two labelled rows whose labels differ between configurations.}
+\label{tab:axes}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Label set & Rows (problems) & Problem-only & Model-only & Majority & Mixed problems \\
+\midrule
+training set & \DSTrainRows{} (\DSTrainProblems) & \DSTrainProbOnly/\DSTrainRows{} (\DSTrainProbOnlyPct) & \DSTrainModelOnly/\DSTrainRows{} (\DSTrainModelOnlyPct) & \DSTrainMajorityPct & \DSTrainMixed{} of \DSTrainMulti \\
+validation sample & \DSValRows{} (\DSValProblems) & \DSValProbOnly/\DSValRows{} (\DSValProbOnlyPct) & \DSValModelOnly/\DSValRows{} (\DSValModelOnlyPct) & \DSValMajorityPct & \DSValMixed{} of \DSValMulti \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Our predictions on the private validation sets.} Because the submitted model has no per-configuration offsets, configurations differ in our predictions only through the problems that they are asked about. The batch clamp needs at least \ClampMinBatch{} problems per call and never fires on single cases, so these predictions come from the plain threshold. In the Main run we predicted \DSMainPredRobust{} of \DSMainN{} cases robust, and in the Small run \DSSmallPredRobust{} of \DSSmallN. Our run logs show that we predicted non-robust for every \texttt{DeepSeek-R1-0528-Qwen3-8B} case. Codabench reports no per-case outcome, so we cannot tell which predictions were right. A predictor whose true accuracy equals the higher of our two nested estimates (\DSNestedRefPct\%) would score no better than our Main run with probability \DSMainPLeNested{}, and no better than our Small run with probability \DSSmallPLeNested.
+
+\paragraph{The per-configuration offset check (C1).} We wrote the pre-registration of this check before the run. C1 is the submitted specification with one intercept for each (domain, model, effort) group, and nothing else changes. The rule is the one of rounds 2 and 3. C1 becomes a candidate only if it is not worse than the submitted model on held-out-family balanced accuracy on the training rows and on held-out-family accuracy on the validation sample, and strictly better on at least one. Both arms were re-run with the same cross-validation code, the same seed and one thread. The submitted model reproduces its stored numbers exactly. The pre-registration stated in advance that the second check is confounded. Frontier-model groups in the validation sample receive offsets learned from frontier rows of the same models on other problems. That prior never applies in the competition, where the judged models arrive under their competition names. Table~\ref{tab:cone} gives the result. The first check fails by \DSCOneDTrainBal{} points and the second passes by \DSCOneDValAcc{} points, so C1 \DSCOneVerdict{} and we built no bundle. On the \DSCompN{} validation-sample rows whose configurations also occur in the competition, the two arms are right on \DSCompIncCorrect{} and \DSCompCOneCorrect{} rows (descriptive, not part of the rule).
+
+\begin{table}[ht]
+\centering\small
+\caption{Pre-registered per-configuration offset check (in \%, 95\% family-bootstrap intervals). Train: held-out families on the \DSTrainRows{} training rows. Val: held-out families on the \DSValRows{} validation-sample rows (always-non-robust \ValAlwaysFalseAcc). ``Robust'': share predicted robust.}
+\label{tab:cone}
+\resizebox{\textwidth}{!}{\begin{tabular}{lccccccc}
+\toprule
+ & Train acc. & Train bal.\ acc. & Train AUROC & Train robust & Val acc. & Val AUROC & Val robust \\
+\midrule
+Submitted model (re-run) & \DSIncTrainAcc & \DSIncTrainBal{} \DSIncTrainBalCI & \DSIncTrainAuc & \DSIncTrainFracRobust & \DSIncValAcc{} \DSIncValAccCI & \DSIncValAuc & \DSIncValFracRobust \\
+C1: + per-configuration offsets & \DSCOneTrainAcc & \DSCOneTrainBal{} \DSCOneTrainBalCI & \DSCOneTrainAuc & \DSCOneTrainFracRobust & \DSCOneValAcc{} \DSCOneValAccCI & \DSCOneValAuc & \DSCOneValFracRobust \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{What the check can and cannot show.} Both checks hold out whole problem families. Neither contains the competition models on problems with mixed labels, since the training set has only \DSTrainMixed{} such problem. Passing would have been necessary, not sufficient. Failing shows that offsets cost accuracy on the contrast that we can measure. It does not show that a predictor that treats configurations differently cannot help within a problem. Signals aimed at that contrast, such as a probe of each judged model's own solve rate or test-time sampling of the original problem, need generation by the evaluated models on many problems. We could not obtain or validate such labels before the submission deadline. The fourth round's greedy perturbation test (Appendix~\ref{app:round4}) is the closest we came.
+
+\section{Reproducibility, compute and external assets}
+\label{app:repro}
+\label{sec:repro}
+
+\paragraph{Code and records.} We keep the code, the result files, the pre-registration files with their deviation log, and a claim audit. Code: \RepoLink. Code computes every number in this report from the stored result files. A second program checks every directional statement in the text against the same files. Our two private-validation scores and the board positions come from our two scored Codabench runs and a snapshot of the validation-phase board taken at \LBSnapshot. The snapshot stores scores only, without the names of entries.
+
+\paragraph{Software and data.} We used Python~3.14, torch~\TorchVersion, transformers~\TransformersVersion, scikit-learn~1.8, numpy~2.4 and pandas~3.0. The competition image pins transformers~5.13.0 and scikit-learn~1.8.0, and the submitted bundle imports only the standard library, numpy, torch and transformers. The training data are the four public sources of Appendix~\ref{app:data}, downloaded from the Hugging Face hub and from the organisers' \texttt{baselines} repository, and none needs a login. We used the dataset revisions \texttt{train-main-v2} \texttt{fa8af758}, \texttt{val-sample} \texttt{1ae454ec}, \texttt{aimo-interp-challenge-sample-full} \texttt{c0ffb7e6} and \texttt{augmented-sample-math-agg-filtered} \texttt{0607cd06}. We also used the organisers' \texttt{baselines} repository at commit \texttt{7e88399} and their \texttt{getting-started} repository at commit \texttt{de79405}. The bootstrap resamples and the other analyses on the laptop use the seed 20261021.
+
+\paragraph{The procedure, step by step.} First, we merge the four sources into one table with one row per configuration and problem. We aggregate the frontier-model rows over perturbation types and label them with the four rules of Appendix~\ref{app:data}. We then cluster near-duplicate problems into families by the similarity rule of Appendix~\ref{app:data}. Second, we cross-validate the baselines and every text-model candidate, holding out one family at a time, and store each candidate's out-of-fold scores. Third, we repeat the selection rule inside every outer fold over the \PoolRTwoN- and \PoolN-candidate pools to obtain the nested estimates. Fourth, we apply the batch decision rules of Table~\ref{tab:rules} to the submitted candidate's out-of-fold scores. Fifth, we fit the submitted model on all training rows and write its vocabulary, weights and standardisation constants as plain JSON. Sixth, we verify both archives against their SHA-256 hashes (main archive \texttt{\BundleShaMain}). Seventh, we run the archives through our re-implementation of the organisers' ingestion and scoring programs on the public validation sample and on the training cases. Last, code computes the numbers, the figures and these checks from the stored results. The text-model analyses need no neural network and run on a laptop CPU. The fourth-round evaluation reruns from the stored generation records.
+
+\paragraph{Hidden states.} For the shared-encoder probe, we encode each problem with \texttt{Qwen/Qwen3.5-4B} in bfloat16 on the CPU, as described in Appendix~\ref{app:method}. This took \EncTotalMinutes{} minutes for the \EncNProblems{} public problems, and rerunning the encoding rebuilds the cache. The transfer probe of Appendix~\ref{app:round3} uses hidden states of \texttt{deepseek-ai/DeepSeek-R1-0528-Qwen3-8B} at revision \texttt{6e8885a6ff5c1dc5201574c8fd700323f23c25fa}, computed on the second machine. Each problem is formatted with the organisers' user-only chat template and truncated to at most 2048 prompt tokens. One forward pass in bfloat16, without a key-value cache, returns the hidden states. We keep every fourth entry of the hidden-state tuple, where entry 0 is the embedding output, and the probe uses entry 16. For each kept entry we store the state at the last prompt token and the mean over all prompt tokens, in float16. The probe reads the mean-pooled state. These arrays are not released. The procedure above regenerates them from the same model revision, with small numerical differences on other hardware. Beyond them, the transfer test needs only the public MATH and competition labels. On the second machine the Qwen encoder was at revision \texttt{851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a}.
+
+\paragraph{Compute and external assets.}
+One CPU-only laptop (8 cores, 34\,GB RAM, no GPU), on which the only neural network run was \texttt{Qwen/Qwen3.5-4B} forward passes in bfloat16 (\EncTotalMinutes{} CPU-minutes). A remote Apple M5 Pro (18 cores, 48\,GB, Apple's Metal backend, bfloat16) produced the hidden states of the four small-track checkpoints and about \MacGenTokensM{} million generated tokens for the organisers' uncertainty features in the third round. In the fourth round it produced the perturbation-consistency records (\RFourRtMacTotalHours{}\,h of generation) and their evaluation. Nothing from that machine is submitted. External assets: the organisers' datasets \texttt{train-main-v2}, \texttt{val-sample}, \texttt{aimo-interp-challenge-sample-full} and \texttt{augmented-sample-math-agg-filtered}, and their \texttt{getting-started} and \texttt{baselines} repositories. We read these repositories for the submission contract and the MATH labels, and ran only their uncertainty-profile feature extractor, unmodified. We used the four small-track checkpoints \citep{qwen2026qwen35,deepseek2025r1,he2025skywork,olmo2025olmo3}. The evaluated models are described in \citet{deepseek2025r1,he2025skywork,olmo2025olmo3,openai2025gptoss}.
+
+\end{document}

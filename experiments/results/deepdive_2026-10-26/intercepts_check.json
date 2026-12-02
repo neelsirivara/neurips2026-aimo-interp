@@ -1,0 +1,172 @@
+{
+ "results": {
+  "L1c_tfidf4000_train+sf_C30": {
+   "n": 80,
+   "accuracy": 0.725,
+   "balanced_accuracy": 0.7982243744955608,
+   "frac_pred_robust": 0.4875,
+   "auroc": 0.7901533494753834,
+   "accuracy_ci": [
+    0.5211122901794327,
+    0.8904163099315068
+   ],
+   "balanced_accuracy_ci": [
+    0.6475200265075104,
+    0.9157026836158191
+   ],
+   "auroc_ci": [
+    0.6009552125506074,
+    0.9220180034172571
+   ],
+   "n_families": 27,
+   "spec": {
+    "name": "L1c_tfidf4000_train+sf_C30",
+    "blocks": [
+     "tfidf"
+    ],
+    "layer": -1,
+    "pooling": "last",
+    "aux": [
+     "sf"
+    ],
+    "intercepts": false,
+    "model": "logreg",
+    "pca": 0,
+    "grid": [
+     30.0
+    ],
+    "group_scale": 1.0,
+    "tfidf_max_features": 4000,
+    "tfidf_ngram": [
+     2,
+     4
+    ],
+    "sf_label": "max"
+   },
+   "chosen_c": {
+    "30.0": 28
+   },
+   "seconds": 10.2,
+   "n_train_rows_mean": 124.92857142857143,
+   "val_oof": {
+    "n": 24,
+    "accuracy": 0.4166666666666667,
+    "balanced_accuracy": 0.37777777777777777,
+    "frac_pred_robust": 0.375,
+    "auroc": 0.337037037037037,
+    "accuracy_ci": [
+     0.28534798534798533,
+     0.6
+    ],
+    "balanced_accuracy_ci": [
+     0.3021739130434783,
+     0.5666666666666667
+    ],
+    "auroc_ci": [
+     0.19939735519445667,
+     0.5666666666666667
+    ],
+    "n_families": 8
+   }
+  },
+  "DD_C1_tfidf4000_train+sf_C30_intercepts": {
+   "n": 80,
+   "accuracy": 0.7,
+   "balanced_accuracy": 0.7046004842615012,
+   "frac_pred_robust": 0.5875,
+   "auroc": 0.7393058918482648,
+   "accuracy_ci": [
+    0.5256410256410257,
+    0.8522727272727273
+   ],
+   "balanced_accuracy_ci": [
+    0.5278519786910199,
+    0.8456818429500468
+   ],
+   "auroc_ci": [
+    0.5521121561196547,
+    0.8867597647744216
+   ],
+   "n_families": 27,
+   "spec": {
+    "name": "DD_C1_tfidf4000_train+sf_C30_intercepts",
+    "blocks": [
+     "tfidf"
+    ],
+    "layer": -1,
+    "pooling": "last",
+    "aux": [
+     "sf"
+    ],
+    "intercepts": true,
+    "model": "logreg",
+    "pca": 0,
+    "grid": [
+     30.0
+    ],
+    "group_scale": 1.0,
+    "tfidf_max_features": 4000,
+    "tfidf_ngram": [
+     2,
+     4
+    ],
+    "sf_label": "max"
+   },
+   "chosen_c": {
+    "30.0": 28
+   },
+   "seconds": 14.8,
+   "n_train_rows_mean": 124.92857142857143,
+   "group_offset_sd_mean": 2.4317730337337404,
+   "val_oof": {
+    "n": 24,
+    "accuracy": 0.5416666666666666,
+    "balanced_accuracy": 0.47777777777777775,
+    "frac_pred_robust": 0.25,
+    "auroc": 0.5777777777777777,
+    "accuracy_ci": [
+     0.42412587412587416,
+     0.6666666666666666
+    ],
+    "balanced_accuracy_ci": [
+     0.3833333333333333,
+     0.6666666666666666
+    ],
+    "auroc_ci": [
+     0.4163636363636363,
+     0.926190476190476
+    ],
+    "n_families": 8
+   }
+  }
+ },
+ "val_competition_subset": {
+  "L1c_tfidf4000_train+sf_C30": {
+   "n": 6,
+   "correct": 3,
+   "groups": [
+    "aimo|gpt-oss-120b:low|low",
+    "aimo|qwen3-8b:low|low"
+   ]
+  },
+  "DD_C1_tfidf4000_train+sf_C30_intercepts": {
+   "n": 6,
+   "correct": 4,
+   "groups": [
+    "aimo|gpt-oss-120b:low|low",
+    "aimo|qwen3-8b:low|low"
+   ]
+  }
+ },
+ "rule": {
+  "train_bal_inc": 0.7982243744955608,
+  "train_bal_c1": 0.7046004842615012,
+  "val_acc_inc": 0.4166666666666667,
+  "val_acc_c1": 0.5416666666666666,
+  "check1_not_worse": false,
+  "check2_not_worse": true,
+  "check3_strictly_better": true,
+  "pass": false
+ },
+ "note": "val_competition_subset recomputed after the run: the first pass used a regex that matched no group (val/sf groups keep the public alias names, e.g. aimo|gpt-oss-120b:low|low). Descriptive only; does not gate."
+}

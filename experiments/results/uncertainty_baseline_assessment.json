@@ -1,0 +1,96 @@
+{
+  "artifact_inspection": {
+    "artifact_type": "uncertainty_regressor",
+    "bytes_compressed": 1007536,
+    "bytes_decompressed": 4346202,
+    "classes_referenced": [
+      "joblib.numpy_pickle.NumpyArrayWrapper",
+      "sklearn.impute._base.SimpleImputer",
+      "sklearn.pipeline.Pipeline"
+    ],
+    "feature_names": [
+      "generation_mean_logprob",
+      "generation_mean_prob",
+      "generation_mean_nll",
+      "generation_ppl",
+      "generation_min_logprob",
+      "generation_max_logprob",
+      "generation_std_logprob",
+      "generation_min_k_logprob",
+      "generation_mean_entropy",
+      "generation_mean_top1_prob",
+      "generation_mean_top2_margin",
+      "generation_frac_selected_is_top1",
+      "generation_frac_high_conf_tokens",
+      "generation_frac_low_conf_tokens"
+    ],
+    "generation_config_ints": {
+      "batch_size": 8,
+      "max_new_tokens": 4096,
+      "max_prompt_length": 2048
+    },
+    "model_id_in_artifact": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "n_feature_names": 14,
+    "zlib_compressed": true
+  },
+  "blockers": [
+    "No LICENSE file in the getting-started repository (the Apache-2.0 LICENSE belongs to the separate baselines repository); redistributing the fitted joblib inside a public bundle has no stated permission.",
+    "The artifact is a pickle: loading it executes third-party code at import time, which the bundle policy (JSON artifacts only, no pickles) and the house rule (never run code from _downloads/) both exclude.",
+    "Cannot be validated locally: one 4,096-token greedy generation of an 8B model takes on the order of an hour per problem on this CPU, so the regressor's behaviour on AIMO problems and under the official label rule is unknown; its 0.626 balanced accuracy was measured on MATH problems under the stricter public rule (74% non-robust) with a threshold tuned to that prevalence.",
+    "It would replace a text model that is at least as good on the only comparable evidence (our LOFO OOF on the 10 DeepSeek training rows) for 14% (main) / 25% (small) of the test rows, while adding the only time-consuming, GPU-dependent and batch-order-sensitive component of the bundle."
+  ],
+  "decision": "not integrated",
+  "kit_license_files": [],
+  "ours_on_deepseek_rows": {
+    "L1_hand+tfidf_train+sf_fine_nointercepts": {
+      "accuracy": 0.7,
+      "auroc": 0.761904761904762,
+      "balanced_accuracy": 0.6904761904761905,
+      "n": 10,
+      "prevalence_robust": 0.7
+    }
+  },
+  "readme_quoted": {
+    "cv_accuracy": 0.6879,
+    "cv_balanced_accuracy": 0.6262,
+    "cv_mae": 0.3429,
+    "decision_threshold": 0.576,
+    "estimator": "Random Forest, 500 trees, unlimited depth (README)",
+    "training_data": "aimo-interp/augmented-sample-math-agg (Hendrycks MATH, qwen3-8b:low, strict public label rule), 5-fold StratifiedGroupKFold"
+  },
+  "runtime_envelope": {
+    "batch_size": 8,
+    "envelope": {
+      "optimistic_20ms": {
+        "fraction_of_3600": 0.092,
+        "per_step_ms": 20,
+        "seconds_if_all_hit_cap": 333
+      },
+      "pessimistic_60ms": {
+        "fraction_of_3600": 0.274,
+        "per_step_ms": 60,
+        "seconds_if_all_hit_cap": 988
+      },
+      "typical_35ms": {
+        "fraction_of_3600": 0.161,
+        "per_step_ms": 35,
+        "seconds_if_all_hit_cap": 578
+      },
+      "worst_100ms": {
+        "fraction_of_3600": 0.457,
+        "per_step_ms": 100,
+        "seconds_if_all_hit_cap": 1643
+      }
+    },
+    "max_new_tokens": 4096,
+    "n_batches": 4,
+    "n_problems_assumed": 30,
+    "note": "R1-distilled models rarely stop before the cap on AIMO-level problems; the organisers designed these settings for their worker, so the baseline is expected to fit the 3600 s budget on its own. A hard wall-clock guard (e.g. stop generating after 2400 s and fall back to Level 1) would bound the risk.",
+    "steps_if_all_hit_cap": 16384
+  },
+  "test_share": {
+    "main_track_rows_for_deepseek": "30 of 210 (1 of 7 configurations)",
+    "small_track_rows_for_deepseek": "30 of 120 (1 of 4 configurations)"
+  },
+  "what_would_change_the_decision": "A GPU session to run the generation features on the 10 (+ unlabelled) DeepSeek training rows and the 36 training problems, a LICENSE for the artifact, and a re-fit under the official label rule."
+}

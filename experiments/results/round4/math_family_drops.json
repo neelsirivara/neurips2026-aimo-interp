@@ -1,0 +1,65 @@
+{
+ "n_problems": 137,
+ "n_nonrobust": 101,
+ "families": [
+  "distract",
+  "domain",
+  "rename",
+  "rephrase",
+  "typos"
+ ],
+ "argmax_family_among_nonrobust": {
+  "domain": 80,
+  "distract": 17,
+  "rephrase": 3,
+  "rename": 1
+ },
+ "nonrobust_with_family_drop_ge_025": {
+  "distract": 24,
+  "domain": 85,
+  "rename": 4,
+  "rephrase": 5,
+  "typos": 1
+ },
+ "nonrobust_only_domain_ge_025": 71,
+ "by_length_tertile": {
+  "0": {
+   "n": 46,
+   "n_nonrobust": 45,
+   "mean_drop_by_family": {
+    "distract": 0.05258747826086957,
+    "domain": 0.7965003913043477,
+    "rename": 0.038181818181818185,
+    "rephrase": 0.030005422222222224,
+    "typos": 0.010606068181818182
+   },
+   "nonrobust_only_domain_ge_025": 36
+  },
+  "1": {
+   "n": 48,
+   "n_nonrobust": 32,
+   "mean_drop_by_family": {
+    "distract": 0.07729555319148936,
+    "domain": 0.6437869189189189,
+    "rename": 0.004651162790697674,
+    "rephrase": 0.02622354761904762,
+    "typos": 0.001428952380952381
+   },
+   "nonrobust_only_domain_ge_025": 28
+  },
+  "2": {
+   "n": 43,
+   "n_nonrobust": 24,
+   "mean_drop_by_family": {
+    "distract": 0.37248667647058825,
+    "domain": 0.4921756666666667,
+    "rename": 0.05808083333333333,
+    "rephrase": 0.11820988888888889,
+    "typos": 0.0
+   },
+   "nonrobust_only_domain_ge_025": 7
+  }
+ },
+ "base_accuracy_mean": 0.9939172773722627,
+ "base_accuracy_frac_1": 0.9781021897810219
+}

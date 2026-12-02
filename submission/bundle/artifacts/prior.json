@@ -1,0 +1,22 @@
+{
+  "default": true,
+  "group_frac_robust": {
+    "aimo|Qwen/Qwen3.5-4B|default": 0.6666666666666666,
+    "aimo|Skywork/Skywork-OR1-Math-7B|default": 0.75,
+    "aimo|allenai/Olmo-3-7B-Think|default": 0.7777777777777778,
+    "aimo|deepseek-ai/DeepSeek-R1-0528-Qwen3-8B|default": 0.7,
+    "aimo|openai/gpt-oss-120b|high": 0.8666666666666667,
+    "aimo|openai/gpt-oss-120b|low": 0.7142857142857143,
+    "aimo|openai/gpt-oss-120b|medium": 0.6666666666666666
+  },
+  "group_majority": {
+    "aimo|Qwen/Qwen3.5-4B|default": true,
+    "aimo|Skywork/Skywork-OR1-Math-7B|default": true,
+    "aimo|allenai/Olmo-3-7B-Think|default": true,
+    "aimo|deepseek-ai/DeepSeek-R1-0528-Qwen3-8B|default": true,
+    "aimo|openai/gpt-oss-120b|high": true,
+    "aimo|openai/gpt-oss-120b|low": true,
+    "aimo|openai/gpt-oss-120b|medium": true
+  },
+  "n_rows": 80
+}

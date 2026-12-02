@@ -1,0 +1,28 @@
+{
+  "level1": {
+    "skipped": "no hidden features"
+  },
+  "level2": {
+    "0.005": {
+      "flip_rate_max": 0.0,
+      "flip_rate_mean": 0.0
+    },
+    "0.01": {
+      "flip_rate_max": 0.0,
+      "flip_rate_mean": 0.0
+    },
+    "0.02": {
+      "flip_rate_max": 0.0,
+      "flip_rate_mean": 0.0
+    },
+    "0.05": {
+      "flip_rate_max": 0.0,
+      "flip_rate_mean": 0.0
+    },
+    "margin_quantiles": {
+      "0.05": 0.22912310493063345,
+      "0.25": 0.6432293472450619,
+      "0.5": 0.987976003517751
+    }
+  }
+}
