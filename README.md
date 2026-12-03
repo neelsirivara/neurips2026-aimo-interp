@@ -1,7 +1,8 @@
 # Fragility Lives Mostly in the Problem
 
 Code, result records and report source for "Fragility Lives Mostly in the Problem: Problem-Level Signal and
-Pre-registered Negative Results in the AIMO Interpretability Challenge" (Neel Sirivara, University of Washington), our
+Negative Results in Predicting Reasoning Robustness on Advanced Math Problems" (Neel Sirivara, University of
+Washington), our
 report for the AIMO Interpretability Challenge at NeurIPS 2026 (Codabench competition 16180). The report is
 `paper/main.pdf`; its source is `paper/main.tex`.
 
@@ -206,8 +207,8 @@ The submitted archives were scored on the organisers' private validation sets in
 
 ```
 @misc{sirivara2026fragility,
-  title  = {Fragility Lives Mostly in the Problem: Problem-Level Signal and Pre-registered Negative Results
-            in the AIMO Interpretability Challenge},
+  title  = {Fragility Lives Mostly in the Problem: Problem-Level Signal and Negative Results in Predicting
+            Reasoning Robustness on Advanced Math Problems},
   author = {Sirivara, Neel},
   year   = {2026},
   note   = {Report for the AIMO Interpretability Challenge, NeurIPS 2026},
