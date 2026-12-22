@@ -291,10 +291,75 @@ def cr1201_claims(claim) -> None:
                "SpecLThreeWbTrainSfMathAuc", "SpecLThreeWbHandTrainSfMathAuc", "NestedAuc"]
     a1 = {k: float(mac[k]) for k in abl_train_only}
     a2 = {k: float(mac[k]) for k in hid_tab}
-    claim("App. D (camera-ready, reviewer 77x3 point 5): hand + TF-IDF has the highest AUROC among the Table-5 models trained on the competition rows alone; ridge on max_drop has the highest AUROC in Table 9 (the superlatives are restricted to these sets)",
+    claim("App. D (camera-ready): hand + TF-IDF has the highest AUROC among the Table-5 models trained on the competition rows alone; ridge on max_drop has the highest AUROC in Table 9 (the superlatives are restricted to these sets)",
           "paper/results_macros.tex (Table 5 and Table 9 rows)", f"train-only max {max(a1, key=a1.get)} {max(a1.values())}; Table 9 max {max(a2, key=a2.get)} {max(a2.values())}",
           max(a1, key=a1.get) == "SpecLOneHandTfidfTrainAuc" and max(a2, key=a2.get) == "SpecLTwoHiddenMeanLOneTwoTrainSfMathRidgeAuc"
           and list(a1.values()).count(max(a1.values())) == 1 and list(a2.values()).count(max(a2.values())) == 1)
+
+
+def test_claims(claim) -> None:
+    """Final test results (camera-ready of 2026-12-22): Section 4.3, Table 3, Conclusion and Limitations. Re-derived
+    here from the saved leaderboard and compared with the printed macros, independently of paper/make_test_macros.py."""
+    import re
+    import statistics
+
+    snap = j("final_leaderboard_2026-12-22.json")
+    mac = {}
+    for f in ("results_macros.tex", "leaderboard_macros.tex", "test_macros.tex"):
+        p = PAPER / f
+        if p.exists():
+            for m in re.finditer(r"\\newcommand\{\\(\w+)\}\{(.*)\}", p.read_text(encoding="utf-8")):
+                mac[m.group(1)] = m.group(2)
+    art = "final_leaderboard_2026-12-22.json; paper/test_macros.tex"
+    if snap is None or "TestMainPct" not in mac:
+        claim("Final test results: saved leaderboard and test macros present", art, "missing", None if snap is None else False)
+        return
+
+    def ordinal(n):
+        return f"{n}th" if 10 <= n % 100 <= 20 else f"{n}" + {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+
+    def pct(x):
+        return f"{100 * x:.1f}"
+
+    base, pairs = float(snap["baseline"]), int(snap["hidden_test_pairs"])
+    lo, hi, sel = float(mac["NestedLOneBal"]), float(mac["NestedLOneRTwoBal"]), float(mac["LOneBal"])
+    seen, printed_ok, above_ok, best_ok, top_ok, range_ok, count_ok = [], True, True, True, True, True, True
+    for name, key, run in (("Main", "main", int(mac["LBMainRun"])), ("Small", "small", int(mac["LBSmallRun"]))):
+        rows = snap["tracks"][key]  # [rank, Codabench submission id, OpenReview number, score, best-of-user flag]
+        ours = [r for r in rows if r[1] == run]
+        if len(ours) != 1 or ours[0][2] != 45:
+            claim(f"Final test results: our {name} run is listed once", art, f"run {run}: {len(ours)} rows", False)
+            return
+        s = ours[0][3]
+        allsc = [r[3] for r in rows]
+        bestsc = [r[3] for r in rows if r[4] == 1]
+        rank = 1 + sum(1 for v in allsc if v > s)
+        rank_b = 1 + sum(1 for v in bestsc if v > s)
+        med, med_b, top = statistics.median(allsc), statistics.median(bestsc), max(allsc)
+        seen.append(f"{name}: {pct(s)}, rank {rank} of {len(allsc)} (best-only {rank_b} of {len(bestsc)}), medians {pct(med)}/{pct(med_b)}, "
+                    f"best {pct(top)}, gap {pct(top - s)}")
+        P = "Test" + name
+        printed_ok &= (pct(s) == mac[P + "Pct"] and str(rank) == mac[P + "Rank"] == str(ours[0][0]) and ordinal(rank) == mac[P + "RankOrd"]
+                       and str(len(allsc)) == mac[P + "N"] and pct(med) == mac[P + "Median"] and allsc.count(s) == 1)
+        best_ok &= (ours[0][4] == 1 and ordinal(rank_b) == mac[P + "RankBestOrd"] and str(len(bestsc)) == mac[P + "NBest"]
+                    and pct(med_b) == mac[P + "MedianBest"])
+        above_ok &= s > base and s > med and s > med_b
+        top_ok &= (pct(top) == mac[P + "Top"] and pct(top - s) == mac[P + "GapTop"]
+                   and abs(float(mac[P + "GapTop"]) - (float(mac[P + "Top"]) - float(mac[P + "Pct"]))) < 0.05)
+        range_ok &= lo <= float(pct(s)) <= hi < sel
+        count_ok &= abs(round(s * pairs) / pairs - s) > 1e-4
+    claim("Sec. 4.3 / Table 3 (final test results): the printed test scores, ranks among all listed submissions, numbers of listed submissions and medians equal the saved leaderboard; no tie at our score",
+          art, "; ".join(seen), printed_ok)
+    claim("Sec. 4.3: counting only each participant's best submission, the printed ranks, counts and medians equal the saved leaderboard (our rows are flagged as our best)",
+          art, "; ".join(seen), best_ok)
+    claim("Sec. 4.3 / Sec. 5: both test scores are above the leaderboard's baseline and above the median, among all listed submissions and among each participant's best",
+          art, f"baseline {pct(base)} (printed {mac['TestBaselinePct']}); " + "; ".join(seen), above_ok and pct(base) == mac["TestBaselinePct"])
+    claim("Sec. 4.3 / Sec. 5: the printed best listed scores and the points by which they exceed ours equal the saved leaderboard and the printed scores",
+          art, "; ".join(seen), top_ok)
+    claim("Sec. 4.3 / Sec. 5 / Limitations: both test scores lie between the two nested estimates of the text model and below its selected score",
+          art + "; paper/results_macros.tex", f"nested {lo}-{hi}, selected {sel}; " + "; ".join(seen), range_ok)
+    claim("Sec. 4.3 / Limitations: neither listed test score is a whole number of cases out of the organisers' stated number of test pairs, so no count and no interval is given",
+          art, f"stated pairs {pairs} (printed {mac['TestNPairs']})", count_ok and str(pairs) == mac["TestNPairs"])
 
 
 def main() -> None:
@@ -752,6 +817,7 @@ def main() -> None:
 
     design_shift_claims(claim, nl2=j("cv_nested_level1_r2.json"), c1c=j("cv_level1c.json"))
     cr1201_claims(claim)
+    test_claims(claim)
 
     out = ["# Claim audit", "", "Generated by `experiments/src/make_audit.py`. Every directional statement in `main.tex` maps to an artifact and a predicate.", "",
            "| # | Claim | Artifact | Values | Result |", "|---|---|---|---|---|"]
@@ -772,7 +838,8 @@ def main() -> None:
             "- `final_selection.json`, `val_sample_eval.json`, `noise_robustness.json` -- shipped artifacts, val-sample checks, noise analysis",
             "- `local_eval_*.json`, `bundle_info.json` -- end-to-end Codabench-equivalent runs, determinism, archive sizes",
             "- `data/unified.csv`, `deepdive_2026-10-26/{intercepts_check.json, PREREG.md, public_runs_2026-10-26.json}` -- evaluation-design shift (Section 4.4, Appendix G): label-axis ceilings, the pre-registered per-configuration intercept check (C1), our two private-validation runs; optional Codabench snapshots in `../_downloads/aimo_deepdive_2026-10-26/` (task creation dates, our ingestion logs)",
-            "- `cache/hidden/encode_meta.json` -- encoder dimensions, versions, timing"]
+            "- `cache/hidden/encode_meta.json` -- encoder dimensions, versions, timing",
+            "- `final_leaderboard_2026-12-22.json` -- final test results: the organisers' two final leaderboards as listed on 22 December 2026 (ranks, submission ids, scores; no user names), the leaderboard's baseline and the stated number of test pairs; `paper/test_macros.tex` is generated from it by `paper/make_test_macros.py`"]
     (PAPER / "AUDIT.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n".join(out[:6 + len(rows)]))
     print(f"\n{len(rows)} claims, {n_fail} failing" + (f", {n_unchecked} not checked" if n_unchecked else ""))

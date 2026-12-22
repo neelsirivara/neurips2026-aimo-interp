@@ -26,7 +26,8 @@ is `submission/bundle/aimo_robust/`.
 `experiments/results/` holds the result records that the report is generated from: the cross-validation outputs
 (`cv_*.json`), the out-of-fold scores of every candidate (`oof/`, `oof_val/`), the nested-selection folds (`nested*/`),
 the decision-rule files, the local contract checks (`local_eval*`), the bundle record (`bundle_info.json`), the
-leaderboard record (`public_leaderboard.json`) and the round-3 and round-4 folders. `experiments/mac_features/` holds the
+leaderboard records (`public_leaderboard.json` for the validation phase, `final_leaderboard_2026-12-22.json` for the
+final test results) and the round-3 and round-4 folders. `experiments/mac_features/` holds the
 records and scripts of the second machine (an Apple-silicon laptop): cross-validation results of the generation features
 (`cv_results*.json`), the per-model hidden-state index files and layer metadata (`hidden/*/index.jsonl`,
 `hidden/*/layers.json`) and the scripts that produced them (`scripts/`).
@@ -35,8 +36,9 @@ records and scripts of the second machine (an Apple-silicon laptop): cross-valid
 directory they were built from (`bundle/`) and a short description (`submission/README.md`).
 
 `paper/` holds the camera-ready report (`main.tex`, `main.pdf`), its generated macro files (`results_macros.tex`,
-`leaderboard_macros.tex`, `results_macros_rv2.tex`, `results_macros_cr1201.tex`), the scripts that write the last three
-(`make_leaderboard.py`, `make_macros_rv2.py`, `make_macros_cr1201.py`), the figures (`figures/`), the bibliography
+`leaderboard_macros.tex`, `results_macros_rv2.tex`, `results_macros_cr1201.tex`, `test_macros.tex`), the scripts that
+write the last four (`make_leaderboard.py`, `make_macros_rv2.py`, `make_macros_cr1201.py`, `make_test_macros.py`), the
+figures (`figures/`), the bibliography
 (`references.bib`, with the verification record `bib_verification_log.json`), the NeurIPS style file and the claim audit
 output (`AUDIT.md`).
 
@@ -160,6 +162,14 @@ a snapshot of the validation-phase board stored in `results/public_leaderboard.j
 of entries. From the repository root, `python -I paper/make_leaderboard.py` regenerates `paper/leaderboard_macros.tex`
 from these two files; the full board snapshot is not included.
 
+**The final test results** (the two test rows of Table 3, Section 4.3, the conclusion and the limitations). They come
+from the organisers' final leaderboard as listed on 22 December 2026, stored in
+`results/final_leaderboard_2026-12-22.json` as ranks, submission numbers and scores, without the names of entries,
+together with the leaderboard's baseline and the organisers' stated number of test pairs. From the repository root,
+`python -I paper/make_test_macros.py` regenerates `paper/test_macros.tex` from this file and asserts every statement that
+the report makes about the test scores. Our saved copies of the organisers' pages are not included; where they are
+absent, the script uses the stored record as it is.
+
 **Macros, figures and the remaining tables.** Every number in the report is a macro. `python -I make_macros.py` writes
 `paper/results_macros.tex`; from the repository root, `python -I paper/make_macros_rv2.py` and `python -I
 paper/make_macros_cr1201.py` write the two small macro files added in revision. `python -I make_figures.py` writes the
@@ -172,7 +182,8 @@ report's five figures to `paper/figures/` (PDF and PNG), plus `hand_coefficients
 independently of the macro scripts, and writes the verdicts to `paper/AUDIT.md`; then `python -I
 paper/make_leaderboard.py` (from the repository root) appends the leaderboard block. The audit needs the rebuilt
 `unified.csv`. Two claims depend on Codabench ingestion logs and a board snapshot that are not released; without them
-they print "NOT CHECKED" (or are marked as records of text removed from the camera-ready).
+they print "NOT CHECKED" (or are marked as records of text removed from the camera-ready). The six claims on the final
+test results are checked against `results/final_leaderboard_2026-12-22.json`.
 
 ## Hidden states
 
